@@ -1,0 +1,464 @@
+<!-- HERO · Full-bleed image background · centered copy -->
+@if (heroBannerDisplay(); as banner) {
+  <section
+    class="relative isolate overflow-hidden border-b border-stone-200 dark:border-white/5"
+    role="region"
+    aria-roledescription="carousel"
+    aria-label="Featured programs"
+    aria-live="polite"
+    (keydown)="onBannerKeydown($event)"
+  >
+    <!-- Background: looping video (local /videos/hero-bg.mp4) -->
+    <div class="absolute inset-0 -z-10 bg-neutral-950">
+      @if (heroBackgroundVideo()) {
+        <video
+          #heroBgVideo
+          class="absolute inset-0 h-full w-full object-cover object-center"
+          [src]="heroBackgroundVideo()"
+          autoplay
+          muted
+          loop
+          playsinline
+          preload="auto"
+          aria-hidden="true"
+          (canplay)="onHeroVideoReady($event)"
+        ></video>
+      } @else if (visibleHeroSlideImages().length) {
+        @for (slide of visibleHeroSlideImages(); track slide.id) {
+          <img
+            [src]="slide.url"
+            [alt]="slide.alt"
+            width="1920"
+            height="1080"
+            class="absolute inset-0 h-full w-full object-cover object-center opacity-0 transition-opacity duration-700 ease-smooth motion-reduce:transition-none"
+            [class.opacity-100]="slide.renderIndex === currentBannerIndex()"
+            [class.animate-ken-burns]="slide.renderIndex === currentBannerIndex() && !bannerReducedMotion()"
+            [attr.fetchpriority]="slide.renderIndex === currentBannerIndex() ? 'high' : 'low'"
+            [attr.loading]="slide.renderIndex === currentBannerIndex() ? 'eager' : 'lazy'"
+            decoding="async"
+          />
+        }
+      } @else {
+        <div class="absolute inset-0 bg-mesh-dark"></div>
+      }
+      <div class="absolute inset-0 bg-neutral-950/40"></div>
+      <div class="absolute inset-0 bg-linear-to-t from-neutral-950/70 via-neutral-950/20 to-neutral-950/35"></div>
+    </div>
+
+    <!-- Centered copy -->
+    <div
+      class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 relative z-10"
+      (pointerdown)="onHeroBannerPointerDown($event)"
+      (pointerup)="onHeroBannerPointerUp($event)"
+      (pointercancel)="onHeroBannerPointerCancel()"
+      (mouseenter)="pauseBannerAutoplay()"
+      (mouseleave)="resumeBannerAutoplay()"
+    >
+      <div
+        class="mx-auto flex max-w-3xl flex-col justify-center"
+        [class.items-center]="align() === 'center'"
+        [class.text-center]="align() === 'center'"
+        [class.items-start]="align() !== 'center'"
+        [class.text-left]="align() !== 'center'"
+        [class.min-h-[68vh]]="!compact()"
+        [class.sm:min-h-[72vh]]="!compact()"
+        [class.py-14]="!compact()"
+        [class.sm:py-16]="!compact()"
+        [class.lg:py-20]="!compact()"
+        [class.min-h-[38vh]]="compact()"
+        [class.sm:min-h-[42vh]]="compact()"
+        [class.lg:min-h-[46vh]]="compact()"
+        [class.py-8]="compact()"
+        [class.sm:py-10]="compact()"
+        [class.lg:py-12]="compact()"
+      >
+        <div
+          class="w-full transition-[opacity,transform,filter] duration-300 ease-smooth"
+          [class.opacity-0]="isTransitioning()"
+          [class.translate-y-1]="isTransitioning()"
+          [class.blur-[2px]]="isTransitioning()"
+          [class.pointer-events-none]="isTransitioning()"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          @if (banner.badge) {
+            <div
+              class="flex animate-fade-up-hero motion-reduce:animate-none"
+              [class.justify-center]="align() === 'center'"
+              [class.justify-start]="align() !== 'center'"
+              [style.animation-delay]="heroEnterDelay(0)"
+            >
+              <span class="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white backdrop-blur-sm">
+                <span class="relative flex h-1.5 w-1.5">
+                  <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75"></span>
+                  <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-white"></span>
+                </span>
+                {{ banner.badge }}
+              </span>
+            </div>
+          }
+
+          <h1
+            class="speakable animate-fade-up-hero font-display font-extrabold leading-[1.12] tracking-tight text-white motion-reduce:animate-none"
+            [class.mt-5]="!compact()"
+            [class.text-3xl]="!compact()"
+            [class.sm:text-4xl]="!compact()"
+            [class.lg:text-5xl]="!compact()"
+            [class.xl:text-[3.25rem]]="!compact()"
+            [class.mt-3]="compact()"
+            [class.sm:mt-4]="compact()"
+            [class.text-2xl]="compact()"
+            [class.sm:text-3xl]="compact()"
+            [class.lg:text-4xl]="compact()"
+            [class.xl:text-[2.75rem]]="compact()"
+            [style.animation-delay]="heroEnterDelay(80)"
+            data-speakable
+          >
+            <span class="block">
+              <span class="animate-gradient-shift text-white">{{ typedFirstWord() }}</span>@if (showTitleCaret()){<span class="ml-0.5 inline-block h-[0.85em] w-[2px] translate-y-0.5 rounded-full bg-white align-middle animate-pulse" aria-hidden="true"></span>}@if (typedFirstWord().length > 0 || !titleFirstWordTarget()){<span class="text-white">{{ titleRest() }}</span>}
+            </span>
+          </h1>
+
+          @if (banner.subtitle) {
+            <p
+              class="animate-fade-up-hero font-semibold text-white/85 motion-reduce:animate-none"
+              [class.mt-3]="!compact()"
+              [class.text-lg]="!compact()"
+              [class.sm:text-xl]="!compact()"
+              [class.lg:text-2xl]="!compact()"
+              [class.mt-2]="compact()"
+              [class.text-base]="compact()"
+              [class.sm:text-lg]="compact()"
+              [class.lg:text-xl]="compact()"
+              [style.animation-delay]="heroEnterDelay(120)"
+            >{{ banner.subtitle }}</p>
+          }
+
+          @if (banner.description) {
+            <p
+              class="speakable max-w-xl animate-fade-up-hero leading-relaxed text-white/75 motion-reduce:animate-none"
+              [class.mx-auto]="align() === 'center'"
+              [class.mr-auto]="align() !== 'center'"
+              [class.mt-4]="!compact()"
+              [class.text-sm]="!compact()"
+              [class.sm:text-[15px]]="!compact()"
+              [class.mt-2]="compact()"
+              [class.text-[13px]]="compact()"
+              [class.sm:text-sm]="compact()"
+              [style.animation-delay]="heroEnterDelay(160)"
+              data-speakable
+            >{{ banner.description }}</p>
+          }
+
+          @if (showWorkshopCountdown() && activeWorkshop()) {
+            <!-- Live Countdown Timer ONLY for the nearest upcoming workshop -->
+            @if (isCurrentSlideNearestUpcoming()) {
+              @if (activeWorkshopCountdown(); as cd) {
+                @if (!cd.isExpired) {
+                  <div
+                    class="mt-4 flex flex-col animate-fade-up-hero"
+                    [class.items-center]="align() === 'center'"
+                    [class.items-start]="align() !== 'center'"
+                    [style.animation-delay]="heroEnterDelay(180)"
+                  >
+                    <!-- Live badge with pulsing dot -->
+                    <div class="inline-flex items-center gap-2 rounded-full border border-gold-500/40 bg-gold-500/15 px-3.5 py-1 text-[11px] font-bold uppercase tracking-wider text-gold-300 backdrop-blur-md shadow-sm">
+                      <span class="relative flex h-2 w-2">
+                        <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-400 opacity-75"></span>
+                        <span class="relative inline-flex h-2 w-2 rounded-full bg-gold-400"></span>
+                      </span>
+                      Next Workshop In:
+                    </div>
+
+                    <!-- Countdown Timer Digits (02 Days : 08 Hours : 35 Minutes : 20 Seconds) -->
+                    <div
+                      class="mt-3 flex items-center gap-1.5 sm:gap-2.5 font-mono"
+                      [class.justify-center]="align() === 'center'"
+                      [class.justify-start]="align() !== 'center'"
+                    >
+                      <div class="flex flex-col items-center rounded-xl border border-white/20 bg-neutral-950/80 px-2.5 py-1.5 min-w-[52px] sm:min-w-[62px] backdrop-blur-md">
+                        <span class="font-display text-lg font-black text-white sm:text-2xl">{{ cd.daysStr || '00' }}</span>
+                        <span class="text-[9px] uppercase tracking-wider text-white/60 font-sans">Days</span>
+                      </div>
+                      <span class="text-base font-bold text-gold-400 sm:text-lg">:</span>
+                      <div class="flex flex-col items-center rounded-xl border border-white/20 bg-neutral-950/80 px-2.5 py-1.5 min-w-[52px] sm:min-w-[62px] backdrop-blur-md">
+                        <span class="font-display text-lg font-black text-white sm:text-2xl">{{ cd.hoursStr || '00' }}</span>
+                        <span class="text-[9px] uppercase tracking-wider text-white/60 font-sans">Hours</span>
+                      </div>
+                      <span class="text-base font-bold text-gold-400 sm:text-lg">:</span>
+                      <div class="flex flex-col items-center rounded-xl border border-white/20 bg-neutral-950/80 px-2.5 py-1.5 min-w-[52px] sm:min-w-[62px] backdrop-blur-md">
+                        <span class="font-display text-lg font-black text-white sm:text-2xl">{{ cd.minutesStr || '00' }}</span>
+                        <span class="text-[9px] uppercase tracking-wider text-white/60 font-sans">Minutes</span>
+                      </div>
+                      <span class="text-base font-bold text-gold-400 sm:text-lg">:</span>
+                      <div class="flex flex-col items-center rounded-xl border border-white/20 bg-neutral-950/80 px-2.5 py-1.5 min-w-[52px] sm:min-w-[62px] backdrop-blur-md">
+                        <span class="font-display text-lg font-black text-gold-400 sm:text-2xl">{{ cd.secondsStr || '00' }}</span>
+                        <span class="text-[9px] uppercase tracking-wider text-white/60 font-sans">Seconds</span>
+                      </div>
+                    </div>
+                  </div>
+                }
+              }
+            }
+
+            <!-- Workshop Info Chip (Specific Day, Date & Time ALWAYS visible on every slide) -->
+            @if (activeWorkshopDateRange() || activeWorkshopTime()) {
+              <div
+                class="mt-3 inline-flex max-w-lg items-center gap-2 truncate rounded-lg border border-white/15 bg-white/10 px-3 py-1 text-xs text-white/90 backdrop-blur-sm animate-fade-up-hero"
+                [class.mx-auto]="align() === 'center'"
+                [style.animation-delay]="heroEnterDelay(200)"
+              >
+                <i class="far fa-calendar-alt text-gold-400 text-[11px]"></i>
+                <span class="font-semibold truncate">{{ activeWorkshop()?.title }}</span>
+                @if (activeWorkshopDateRange()) {
+                  <span class="text-white/80 truncate hidden sm:inline">· {{ activeWorkshopDateRange() }}</span>
+                }
+                @if (activeWorkshopTime()) {
+                  <span class="text-gold-300 truncate hidden md:inline">({{ activeWorkshopTime() }})</span>
+                }
+              </div>
+            }
+          }
+
+          @if (banner.hasContent) {
+            <div
+              class="speakable hero-banner-content max-w-xl animate-fade-up-hero leading-relaxed text-white/70 motion-reduce:animate-none [&_a]:text-gold-300 [&_a]:underline [&_p]:m-0 [&_p+p]:mt-2"
+              [class.mx-auto]="align() === 'center'"
+              [class.mr-auto]="align() !== 'center'"
+              [class.text-center]="align() === 'center'"
+              [class.text-left]="align() !== 'center'"
+              [class.mt-3]="!compact()"
+              [class.text-sm]="!compact()"
+              [class.sm:text-[15px]]="!compact()"
+              [class.mt-2]="compact()"
+              [class.text-[13px]]="compact()"
+              [class.sm:text-sm]="compact()"
+              [style.animation-delay]="heroEnterDelay(200)"
+              data-speakable
+              [innerHTML]="banner.content"
+            ></div>
+          }
+
+          <div
+            class="flex flex-wrap items-center gap-3 animate-fade-up-hero motion-reduce:animate-none"
+            [class.justify-center]="align() === 'center'"
+            [class.justify-start]="align() !== 'center'"
+            [class.mt-8]="!compact()"
+            [class.mt-5]="compact()"
+            [class.sm:mt-6]="compact()"
+            [style.animation-delay]="heroEnterDelay(280)"
+          >
+            @if (banner.ctaText) {
+              @if (banner.ctaLink) {
+                <a
+                  [routerLink]="[banner.ctaLink]"
+                  class="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-neutral-950 shadow-brand transition hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-brand-lg"
+                >
+                  <i class="fas fa-paper-plane text-xs"></i>
+                  {{ banner.ctaText }}
+                  <i class="fas fa-arrow-right text-xs transition group-hover:translate-x-0.5"></i>
+                </a>
+              } @else {
+                <button
+                  type="button"
+                  (click)="onCtaClicked()"
+                  class="group inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-bold text-neutral-950 shadow-brand transition hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-brand-lg"
+                >
+                  <i class="fas fa-paper-plane text-xs"></i>
+                  {{ banner.ctaText }}
+                  <i class="fas fa-arrow-right text-xs transition group-hover:translate-x-0.5"></i>
+                </button>
+              }
+            }
+            @if (banner.ctaSecondaryText) {
+              <a
+                [routerLink]="[banner.ctaSecondaryLink || ctaSecondaryRoute()]"
+                class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:border-white hover:bg-white/15 hover:text-white"
+              >
+                <i class="fas fa-compass text-xs"></i>
+                {{ banner.ctaSecondaryText }}
+              </a>
+            }
+          </div>
+        </div>
+
+        @if (bannerPages().length > 1) {
+          <div
+            class="flex items-center gap-3 animate-fade-up-hero motion-reduce:animate-none"
+            [class.justify-center]="align() === 'center'"
+            [class.justify-start]="align() !== 'center'"
+            [class.w-full]="align() === 'center'"
+            [class.mt-10]="!compact()"
+            [class.mt-6]="compact()"
+            [style.animation-delay]="heroEnterDelay(400)"
+            role="group"
+            aria-label="Hero carousel navigation"
+          >
+            <button
+              (click)="prevBanner()"
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-white hover:text-white"
+              aria-label="Previous slide"
+            >
+              <i class="fas fa-chevron-left text-xs"></i>
+            </button>
+            <div class="flex items-center gap-1.5" role="tablist" aria-label="Choose slide">
+              @for (slide of bannerPages(); track slide._id || $index; let i = $index) {
+                <button
+                  type="button"
+                  (click)="goToBanner(i)"
+                  role="tab"
+                  class="relative h-1.5 overflow-hidden rounded-full bg-white/35 transition-all duration-500 ease-out"
+                  [class.w-6]="i === currentBannerIndex()"
+                  [class.w-1.5]="i !== currentBannerIndex()"
+                  [attr.aria-selected]="i === currentBannerIndex()"
+                  [attr.aria-label]="'Slide ' + (i + 1) + ' of ' + bannerPages().length"
+                >
+                  <!-- Autoplay progress fill — only on the active dot while playing -->
+                  @if (i === currentBannerIndex()) {
+                    <span
+                      class="absolute inset-y-0 left-0 w-full origin-left rounded-full bg-white"
+                      [class.animate-carousel-progress]="bannerAutoplayRunning()"
+                      [class.scale-x-100]="!bannerAutoplayRunning()"
+                      [style.animation-duration.ms]="autoplayMs"
+                    ></span>
+                  }
+                </button>
+              }
+            </div>
+            <button
+              (click)="nextBanner()"
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-white hover:text-white"
+              aria-label="Next slide"
+            >
+              <i class="fas fa-chevron-right text-xs"></i>
+            </button>
+            <span class="text-[11px] font-semibold tabular-nums text-white/70" aria-hidden="true">
+              {{ currentBannerIndex() + 1 }} / {{ bannerPages().length }}
+            </span>
+            <button
+              (click)="toggleBannerAutoplay()"
+              type="button"
+              class="grid h-9 w-9 place-items-center rounded-full border border-white/25 bg-white/10 text-white transition hover:border-white hover:text-white"
+              [attr.aria-label]="bannerAutoplayRunning() ? 'Pause autoplay' : 'Play autoplay'"
+              [attr.aria-pressed]="bannerAutoplayPaused()"
+            >
+              <i class="fas text-xs" [class.fa-pause]="bannerAutoplayRunning()" [class.fa-play]="!bannerAutoplayRunning()"></i>
+            </button>
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Course categories carousel (shown only when showCourseCarousel() = true) -->
+    @if (showCourseCarousel()) {
+      <div class="relative z-10 w-full overflow-hidden border-t border-white/10 bg-stone-50/95 py-5 backdrop-blur-sm dark:border-white/[0.06] dark:bg-neutral-900/90">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 flex items-center gap-2">
+          <button
+            type="button"
+            (click)="prevHeroCoursePage()"
+            class="grid h-8 w-8 flex-none place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-neutral-300"
+            aria-label="Previous course group"
+          >
+            <i class="fas fa-chevron-left text-[11px]"></i>
+          </button>
+
+          <div
+            class="min-w-0 flex-1 overflow-hidden touch-pan-y select-none"
+            (pointerdown)="onHeroCoursePointerDown($event)"
+            (pointerup)="onHeroCoursePointerUp($event)"
+            (pointercancel)="onHeroCoursePointerCancel()"
+            (pointerleave)="onHeroCoursePointerCancel()"
+          >
+            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-6">
+              @for (course of visibleHeroCourses(); track course.key) {
+                @if (course.slug) {
+                  <a [routerLink]="['/courses', course.slug]" class="inline-flex min-w-0 items-center justify-center gap-2 rounded-full bg-white px-3 py-2.5 text-[11px] font-medium text-neutral-700 shadow-sm ring-1 ring-stone-200/80 transition hover:-translate-y-0.5 hover:text-gold-600 hover:ring-gold-500/50 dark:bg-neutral-800 dark:text-neutral-300 dark:ring-white/10 dark:hover:text-gold-400">
+                    <i class="fas fa-graduation-cap text-gold-500 text-[11px]"></i>
+                    <span class="truncate font-semibold">{{ course.name }}</span>
+                  </a>
+                } @else {
+                  <div class="inline-flex min-w-0 items-center justify-center gap-2 rounded-full bg-white/95 px-3 py-2 text-[11px] font-medium text-neutral-700 shadow-sm ring-1 ring-gold-500/20 dark:bg-neutral-800/95 dark:text-neutral-300">
+                    <i class="fas fa-graduation-cap text-gold-500 text-[11px]"></i>
+                    <span class="truncate font-semibold">{{ course.name }}</span>
+                  </div>
+                }
+              }
+            </div>
+          </div>
+
+          <button
+            type="button"
+            (click)="nextHeroCoursePage()"
+            class="grid h-8 w-8 flex-none place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-neutral-300"
+            aria-label="Next course group"
+          >
+            <i class="fas fa-chevron-right text-[11px]"></i>
+          </button>
+        </div>
+
+        @if (heroCoursePageCount() > 1) {
+          <div class="mt-3 flex items-center justify-center gap-1.5">
+            @for (i of heroCoursePageIndices(); track 'hero-course-page-' + i) {
+              <button
+                type="button"
+                (click)="goToHeroCoursePage(i)"
+                class="h-1.5 rounded-full transition-all duration-300"
+                [class.w-5]="i === heroCoursePageIndex()"
+                [class.w-1.5]="i !== heroCoursePageIndex()"
+                [class.bg-gold-500]="i === heroCoursePageIndex()"
+                [class.bg-stone-300]="i !== heroCoursePageIndex()"
+                [class.dark:bg-white/20]="i !== heroCoursePageIndex()"
+                [attr.aria-label]="'Go to course group ' + (i + 1)"
+              ></button>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Partner/logo strip — seamless CSS marquee (track = 2N copies, -50% loop) -->
+    @if (showLogoMarquee() && marqueeLogos().length) {
+      <div
+        class="relative z-10 overflow-hidden border-t border-stone-200/80 bg-stone-100 py-5 dark:border-white/[0.06] dark:bg-neutral-950"
+        (mouseenter)="pauseMarquee()"
+        (mouseleave)="resumeMarquee()"
+      >
+        @if (marqueeLogos().length > 1) {
+          <div class="[mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+            <!-- mr-* (not flex gap) keeps every slot uniform so -50% lands on a set boundary -->
+            <div
+              class="flex w-max items-center animate-logo-marquee motion-reduce:animate-none"
+              [style.animation-duration.ms]="marqueeDurationMs()"
+              [style.animation-play-state]="marqueePaused() ? 'paused' : 'running'"
+            >
+              @for (logo of marqueeTrackLogos(); track logo.key; let i = $index) {
+                <img
+                  [src]="logo.src"
+                  [alt]="i < marqueeLogos().length ? logo.alt : ''"
+                  [attr.aria-hidden]="i < marqueeLogos().length ? null : 'true'"
+                  width="120"
+                  height="40"
+                  loading="lazy"
+                  class="mr-8 h-8 w-auto max-w-[110px] shrink-0 object-contain opacity-85 transition hover:opacity-100 dark:opacity-80 dark:hover:opacity-100 sm:mr-10 sm:h-9"
+                />
+              }
+            </div>
+          </div>
+        } @else {
+          <div class="flex items-center justify-center">
+            <img
+              [src]="marqueeLogos()[0].src"
+              [alt]="marqueeLogos()[0].alt"
+              width="120"
+              height="40"
+              loading="lazy"
+              class="h-8 w-auto max-w-[110px] object-contain opacity-85 dark:opacity-80 sm:h-9"
+            />
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

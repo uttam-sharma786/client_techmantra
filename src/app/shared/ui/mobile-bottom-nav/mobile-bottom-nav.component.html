@@ -1,0 +1,60 @@
+    <nav
+      class="fixed inset-x-0 bottom-0 z-40 lg:hidden"
+      aria-label="Mobile primary navigation"
+    >
+      <div class="mx-auto max-w-md px-3 pb-[max(env(safe-area-inset-bottom),0.5rem)] pt-2">
+        <div class="relative flex items-center justify-between rounded-3xl border border-stone-200 bg-white/95 px-2 py-2 shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/90">
+          <a
+            routerLink="/"
+            [routerLinkActive]="'!text-neutral-900 dark:!text-neutral-100'"
+            [routerLinkActiveOptions]="{ exact: true }"
+            class="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-neutral-600 transition hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
+            aria-label="Home"
+          >
+            <i class="fas fa-house text-base"></i>
+            <span class="text-[10px] font-bold">Home</span>
+          </a>
+
+          <a
+            routerLink="/courses"
+            [routerLinkActive]="'!text-neutral-900 dark:!text-neutral-100'"
+            class="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-neutral-600 transition hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
+            aria-label="Courses"
+          >
+            <i class="fas fa-graduation-cap text-base"></i>
+            <span class="text-[10px] font-bold">Courses</span>
+          </a>
+
+          <button
+            type="button"
+            (click)="applyClicked.emit()"
+            class="relative -mt-7 grid h-14 w-14 flex-none place-items-center rounded-full bg-neutral-900 text-white shadow-2xl ring-4 ring-white transition hover:-translate-y-0.5 hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:ring-neutral-900 dark:hover:bg-gold-400"
+            aria-label="Apply Now"
+          >
+            <span class="absolute inset-0 -z-10 animate-ping rounded-full bg-gold-500/30"></span>
+            <i class="fas fa-paper-plane text-base"></i>
+          </button>
+
+          <a
+            routerLink="/services"
+            [routerLinkActive]="'!text-neutral-900 dark:!text-neutral-100'"
+            class="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-neutral-600 transition hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
+            aria-label="Services"
+          >
+            <i class="fas fa-briefcase text-base"></i>
+            <span class="text-[10px] font-bold">Services</span>
+          </a>
+
+          <a
+            routerLink="/contact"
+            [routerLinkActive]="'!text-neutral-900 dark:!text-neutral-100'"
+            class="flex flex-1 flex-col items-center justify-center gap-0.5 px-2 py-1.5 text-neutral-600 transition hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-white"
+            aria-label="Contact"
+          >
+            <i class="fas fa-headset text-base"></i>
+            <span class="text-[10px] font-bold">Contact</span>
+          </a>
+        </div>
+      </div>
+    </nav>
+  

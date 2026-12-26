@@ -1,0 +1,157 @@
+<!-- ============================================================
+     HERO · FAQ
+============================================================ -->
+<section class="relative isolate overflow-hidden bg-white pb-16 pt-8 dark:bg-neutral-950 sm:pb-20 sm:pt-10">
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -left-24 top-12 h-64 w-64 animate-[shapeMorph_18s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5"></div>
+    <div class="absolute right-0 top-1/2 h-72 w-72 -translate-y-1/2 animate-[shapeMorph_22s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5"></div>
+  </div>
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl">
+      <nav class="w-full mb-3 flex flex-wrap items-center justify-start gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400" aria-label="Breadcrumb">
+        <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-neutral-900 dark:hover:text-white">
+          <i class="fas fa-house-chimney text-[10px]"></i>Home
+        </a>
+        <i class="fas fa-chevron-right text-[8px] text-neutral-400"></i>
+        <span class="font-medium text-neutral-700 dark:text-neutral-200">FAQ</span>
+      </nav>
+      <span [class]="ui.pill.base">
+        <i class="fas fa-circle-question text-[10px]"></i> Help Center
+      </span>
+      <h1 class="mt-2.5 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+        <span class="text-neutral-900 dark:text-white">Frequently Asked</span>
+        <span class="text-neutral-900 dark:text-white"> Questions</span>
+      </h1>
+      <p class="mt-2 max-w-5xl text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+        Quick answers about our courses, enrollment process, payments and career support — all in one place.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FAQ · Sidebar + accordion
+============================================================ -->
+<section class="relative bg-white py-10 dark:bg-neutral-950 sm:py-12">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-5 lg:grid-cols-5 lg:gap-6">
+
+      <!-- Sidebar: Tip -->
+      <aside class="lg:col-span-1">
+        <div class="lg:sticky lg:top-[100px] space-y-3">
+          <div class="rounded-xl border border-neutral-300 bg-neutral-500/5 p-3.5 dark:border-white/15 dark:bg-white/5">
+            <div class="flex items-start gap-2.5">
+              <span class="grid h-8 w-8 flex-none place-items-center rounded-lg bg-neutral-900 text-white shadow-soft dark:bg-neutral-100 dark:text-neutral-900">
+                <i class="fas fa-lightbulb text-[11px]"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-800 dark:text-neutral-200">Pro Tip</p>
+                <p class="mt-0.5 text-[12px] leading-relaxed text-neutral-700 dark:text-neutral-200">Use the topic filters to find answers quickly.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- FAQ list -->
+      <div class="lg:col-span-4">
+        @if (loading()) {
+          <div class="space-y-2">
+            @for (i of [1,2,3,4,5]; track 'faq-skeleton-' + i) {
+              <div class="h-12 animate-pulse rounded-xl border border-stone-200 bg-white dark:border-white/10 dark:bg-neutral-900"></div>
+            }
+          </div>
+        }
+
+        @if (error()) {
+          <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-center text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+            <i class="fas fa-circle-exclamation mr-1.5"></i>{{ error() }}
+            <button (click)="loadFAQs()" class="ml-2 inline-flex items-center gap-1 rounded-md bg-red-600 px-2.5 py-1 text-[11px] font-bold text-white hover:bg-red-700">
+              <i class="fas fa-redo text-[10px]"></i> Try Again
+            </button>
+          </div>
+        }
+
+        @if (!loading() && !error()) {
+          <div class="space-y-2">
+            @for (faq of paginatedFAQs(); track faq._id; let i = $index) {
+              <article class="overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:border-neutral-400 dark:border-white/10 dark:bg-neutral-900"
+                       [class.border-neutral-900]="openFAQ() === faq._id"
+                       [class.shadow-[0_8px_24px_-12px_rgba(9,9,11,0.18)]]="openFAQ() === faq._id"
+                       [class.dark:border-white]="openFAQ() === faq._id">
+                <button (click)="toggleFAQ(faq._id)"
+                        class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-stone-50 dark:hover:bg-white/5">
+                  <span class="flex items-center gap-2.5">
+                    <span class="grid h-7 w-7 flex-none place-items-center rounded-lg bg-neutral-500/10 text-neutral-800 transition dark:text-neutral-200"
+                          [class.bg-neutral-900]="openFAQ() === faq._id"
+                          [class.text-white]="openFAQ() === faq._id"
+                          [class.dark:bg-neutral-100]="openFAQ() === faq._id"
+                          [class.dark:text-neutral-900]="openFAQ() === faq._id">
+                      <i class="fas fa-circle-question text-[11px]"></i>
+                    </span>
+                    <span class="text-[13px] font-bold text-neutral-900 dark:text-white">{{ faq.question }}</span>
+                  </span>
+                  <i class="fas fa-chevron-down text-[10px] text-neutral-400 transition"
+                     [class.rotate-180]="openFAQ() === faq._id"
+                     [class.text-neutral-900]="openFAQ() === faq._id"></i>
+                </button>
+                @if (openFAQ() === faq._id) {
+                  <div class="border-t border-stone-100 px-4 py-3 dark:border-white/10">
+                    <div
+                      class="prose prose-sm max-w-none pl-9 prose-p:my-1.5 prose-p:text-[13px] prose-p:leading-relaxed prose-p:text-neutral-600 prose-a:text-neutral-800 prose-a:font-semibold prose-a:no-underline hover:prose-a:text-neutral-950 prose-strong:text-neutral-900 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:text-[13px] prose-li:marker:text-neutral-400 prose-code:text-neutral-800 prose-code:bg-neutral-500/10 prose-code:px-1 prose-code:rounded prose-code:before:hidden prose-code:after:hidden dark:prose-invert dark:prose-p:text-stone-300 dark:prose-strong:text-white dark:prose-a:text-white dark:hover:prose-a:text-neutral-200 dark:prose-code:bg-white/15 dark:prose-code:text-neutral-200"
+                      [innerHTML]="faq.answer"
+                    ></div>
+                  
+                  </div>
+                }
+              </article>
+            } @empty {
+              <div class="rounded-xl border border-stone-200 bg-white p-6 text-center dark:border-white/10 dark:bg-neutral-900">
+                <span class="mx-auto grid h-10 w-10 place-items-center rounded-full bg-neutral-500/10 text-neutral-800 dark:text-neutral-200">
+                  <i class="fas fa-circle-question text-base"></i>
+                </span>
+                <h3 class="mt-2 font-display text-sm font-bold text-neutral-900 dark:text-white">No FAQs found</h3>
+                <p class="mt-0.5 text-[12.5px] text-neutral-500 dark:text-neutral-400">No FAQs are available right now.</p>
+              </div>
+            }
+          </div>
+
+          @if (totalPages() > 1) {
+            <div class="mt-5 flex flex-col items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <button (click)="previousPage()" [disabled]="!paginationInfo()?.hasPreviousPage"
+                        class="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-300 dark:hover:border-white">
+                  <i class="fas fa-chevron-left text-[10px]"></i>
+                </button>
+                @for (page of getPageNumbers(); track 'faq-page-' + page + '-' + $index) {
+                  <button (click)="goToPage(page)"
+                          class="grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[12px] font-bold transition"
+                          [class.bg-neutral-900]="currentPage() === page"
+                          [class.text-white]="currentPage() === page"
+                          [class.shadow-soft]="currentPage() === page"
+                          [class.border]="currentPage() !== page"
+                          [class.border-stone-200]="currentPage() !== page"
+                          [class.text-neutral-600]="currentPage() !== page"
+                          [class.hover:border-neutral-900]="currentPage() !== page"
+                          [class.dark:border-white/10]="currentPage() !== page"
+                          [class.dark:text-neutral-300]="currentPage() !== page">
+                    {{ page }}
+                  </button>
+                }
+                <button (click)="nextPage()" [disabled]="!paginationInfo()?.hasNextPage"
+                        class="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 text-neutral-600 transition hover:border-neutral-900 hover:text-neutral-900 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-300 dark:hover:border-white">
+                  <i class="fas fa-chevron-right text-[10px]"></i>
+                </button>
+              </div>
+              <p class="text-[10.5px] text-neutral-500 dark:text-neutral-400">
+                Showing {{ paginationInfo()?.startIndex! + 1 }}–{{ paginationInfo()?.endIndex }} of {{ totalItems() }} · Page {{ currentPage() }} of {{ totalPages() }}
+              </p>
+            </div>
+          }
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+

@@ -1,0 +1,142 @@
+<!-- HERO · Shared HeroBannerComponent — fetches from 'services-banner' category -->
+<app-hero-banner
+  categorySlug="services-banner"
+
+  ctaSecondaryRoute="/services"
+  [compact]="true"
+  (ctaClick)="openLeadForm()"
+/>
+
+<!-- ============================================================
+     SERVICES GRID
+============================================================ -->
+<section class="min-h-[60vh] bg-stone-50 py-10 dark:bg-neutral-950">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+    <!-- ── Loading skeleton ── -->
+    @if (loading()) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (i of [1,2,3,4,5,6,7,8]; track 'services-skeleton-' + i) {
+          <div class="h-72 animate-pulse rounded-2xl border border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-neutral-900"></div>
+        }
+      </div>
+
+    <!-- ── Cards grid ── -->
+    } @else if (paginatedServices().length > 0) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (service of paginatedServices(); track service._id) {
+          <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm ring-1 ring-transparent transition hover:-translate-y-0.5 hover:border-gold-400/70 hover:shadow-lg hover:ring-gold-500/20 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-gold-500/50">
+            <a [routerLink]="['/services', service.slug]" class="flex flex-1 flex-col">
+              <!-- image -->
+              @if (api.getPageImageUrl(service)) {
+                <div class="relative overflow-hidden">
+                  <img
+                    [src]="api.getPageImageUrl(service)"
+                    [alt]="service.title"
+                    loading="lazy"
+                    width="400" height="220"
+                    class="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                    (error)="onCardImageError($event)"
+                  />
+                  <div class="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100"></div>
+                </div>
+              } @else {
+                <div class="flex h-36 w-full items-center justify-center bg-linear-to-br from-gold-50 to-amber-100 dark:from-neutral-800 dark:to-neutral-700">
+                  <i class="fas fa-briefcase text-3xl text-gold-400/60"></i>
+                </div>
+              }
+
+              <!-- body -->
+              <div class="flex flex-1 flex-col p-3.5">
+                <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">
+                  {{ api.getCategoryName(service.catId, categoryMap()) || 'Service' }}
+                </p>
+                <h3 class="mt-1 line-clamp-2 text-[14px] font-semibold leading-snug text-neutral-900 transition group-hover:text-gold-700 dark:text-white dark:group-hover:text-gold-300">
+                  {{ service.title }}
+                </h3>
+                <p class="mt-1.5 line-clamp-2 text-[12px] leading-relaxed text-neutral-600 dark:text-neutral-400">
+                  {{ api.getPageExcerpt(service) }}
+                </p>
+
+                <div class="mt-auto flex items-center justify-between pt-3">
+                  <span class="inline-flex items-center gap-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                    <i class="fas fa-clock text-[10px]"></i>{{ service.duration || '' }}
+                  </span>
+                  <button
+                    type="button"
+                    (click)="openLeadForm(service); $event.preventDefault(); $event.stopPropagation();"
+                    class="inline-flex items-center gap-1 rounded-lg bg-gold-500 px-2.5 py-1 text-[11px] font-bold text-white transition hover:bg-gold-600 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400"
+                  >
+                    Quote <i class="fas fa-arrow-right text-[9px]"></i>
+                  </button>
+                </div>
+              </div>
+            </a>
+          </article>
+        }
+      </div>
+
+      <!-- ── Pagination ── -->
+      @if (paginationInfo().totalPages > 1) {
+        <nav class="mt-8 flex items-center justify-center gap-1.5" aria-label="Pagination">
+          <button
+            type="button"
+            (click)="previousPage()"
+            [disabled]="!paginationInfo().hasPreviousPage"
+            class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-gold-500 hover:text-gold-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-neutral-900 dark:text-stone-300 dark:hover:border-gold-400 dark:hover:text-gold-300"
+          >
+            <i class="fas fa-chevron-left text-[10px]"></i>Prev
+          </button>
+          @for (pageNum of getPageNumbers(); track 'services-page-' + pageNum + '-' + $index) {
+            <button
+              type="button"
+              (click)="goToPage(pageNum)"
+              class="min-w-[34px] rounded-lg border px-3 py-1.5 text-xs font-semibold transition"
+              [class.border-gold-500]="currentPage() === pageNum"
+              [class.bg-gold-500]="currentPage() === pageNum"
+              [class.text-white]="currentPage() === pageNum"
+              [class.shadow-sm]="currentPage() === pageNum"
+              [class.dark:text-neutral-950]="currentPage() === pageNum"
+              [class.border-stone-200]="currentPage() !== pageNum"
+              [class.bg-white]="currentPage() !== pageNum"
+              [class.text-neutral-700]="currentPage() !== pageNum"
+              [class.hover:border-gold-500]="currentPage() !== pageNum"
+              [class.hover:text-gold-700]="currentPage() !== pageNum"
+              [class.dark:border-white/10]="currentPage() !== pageNum"
+              [class.dark:bg-neutral-900]="currentPage() !== pageNum"
+              [class.dark:text-stone-300]="currentPage() !== pageNum"
+            >
+              {{ pageNum }}
+            </button>
+          }
+          <button
+            type="button"
+            (click)="nextPage()"
+            [disabled]="!paginationInfo().hasNextPage"
+            class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-neutral-700 transition hover:border-gold-500 hover:text-gold-700 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:bg-neutral-900 dark:text-stone-300 dark:hover:border-gold-400 dark:hover:text-gold-300"
+          >
+            Next<i class="fas fa-chevron-right text-[10px]"></i>
+          </button>
+        </nav>
+      }
+
+    <!-- ── Empty / error ── -->
+    } @else {
+      <div class="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-10 text-center dark:border-white/10 dark:bg-neutral-900">
+        <div class="grid h-14 w-14 place-items-center rounded-2xl bg-gold-50 dark:bg-gold-500/10">
+          <i class="fas fa-briefcase text-xl text-gold-500"></i>
+        </div>
+        <p class="text-sm font-semibold text-neutral-800 dark:text-stone-200">No services available</p>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ errorMessage() || 'Please check back soon — new services are being added.' }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<app-lead-form
+  [courseTitle]="selectedServiceTitle()"
+  context="service"
+  [isOpen]="showLeadForm()"
+  (closed)="showLeadForm.set(false)"
+  source="services-list"
+/>

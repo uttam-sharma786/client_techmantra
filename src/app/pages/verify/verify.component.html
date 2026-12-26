@@ -1,0 +1,155 @@
+<div class="flex min-h-screen items-center justify-center bg-[linear-gradient(135deg,#18181b_0%,#664512_45%,#09090b_100%)] p-4 sm:p-8">
+  <div class="w-full max-w-xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-neutral-900 dark:shadow-black/50">
+    <!-- Header -->
+    <div class="bg-[linear-gradient(135deg,#1c1917_0%,#713f12_45%,#0c0a09_100%)] px-4 py-8 text-center text-white sm:px-8">
+      <nav class="w-full mb-3 flex flex-wrap items-center justify-start gap-1.5 text-[11px] text-white/75" aria-label="Breadcrumb">
+        <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-gold-300">
+          <i class="fas fa-house-chimney text-[10px]"></i>Home
+        </a>
+        <i class="fas fa-chevron-right text-[8px] text-white/50"></i>
+        <span class="font-medium text-white">Verify Certificate</span>
+      </nav>
+      <div class="mb-2 text-2xl font-bold">{{ branding.siteName() }}</div>
+      <div class="text-sm opacity-90">{{ branding.siteTagline() }}</div>
+      <h1 class="mt-4 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+        <span class="bg-gradient-brand bg-clip-text text-transparent">Certificate Verification</span>
+      </h1>
+    </div>
+
+    <!-- Body -->
+    <div class="p-4 sm:p-8 dark:text-neutral-200">
+      @if (loading()) {
+        <div class="text-center py-8">
+          <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-stone-200 border-t-gold-500 dark:border-neutral-700"></div>
+          <p class="text-neutral-600 dark:text-neutral-400">Verifying certificate...</p>
+        </div>
+      } @else if (error()) {
+        <div class="rounded-lg border border-red-200 bg-red-50 p-4 text-center text-red-800 dark:border-red-400/45 dark:bg-red-900/40 dark:text-red-200">
+          <i class="fa-solid fa-triangle-exclamation text-2xl mb-2 block"></i>
+          <p class="font-semibold">Verification Failed</p>
+          <p>{{ error() }}</p>
+        </div>
+      } @else if (verification(); as verification) {
+        <!-- Status Badge -->
+        <div class="mb-6 text-center">
+          <span [class]="getStatusClass(verification.certificate.status)">
+            {{ getStatusText(verification.certificate.status) }}
+          </span>
+        </div>
+
+        <!-- Certificate Details -->
+        <div class="mt-6 rounded-lg bg-stone-50 p-6 dark:bg-neutral-800">
+          <h2 class="mb-4 text-center text-xl font-bold">Certificate Details</h2>
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+            <span class="font-semibold text-stone-600 dark:text-stone-400">Certificate Number:</span>
+            <span class="text-right text-stone-900 dark:text-stone-50 break-all">{{ verification.certificate.certificateNumber }}</span>
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+            <span class="font-semibold text-stone-600 dark:text-stone-400">Certificate Type:</span>
+            <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.type }}</span>
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+            <span class="font-semibold text-stone-600 dark:text-stone-400">Student Name:</span>
+            <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.studentName }}</span>
+          </div>
+
+          @if (verification.certificate.enrollmentNumber) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Enrollment Number:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50 break-all">{{ verification.certificate.enrollmentNumber }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.courseName) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Course:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.courseName }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.batchName) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Batch:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.batchName }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.stream) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Stream:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.stream }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.fathersName) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Father's Name:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.fathersName }}</span>
+            </div>
+          }
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+            <span class="font-semibold text-stone-600 dark:text-stone-400">Title:</span>
+            <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.title }}</span>
+          </div>
+
+          <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+            <span class="font-semibold text-stone-600 dark:text-stone-400">Issue Date:</span>
+            <span class="text-right text-stone-900 dark:text-stone-50">{{ formatDate(verification.certificate.issueDate) }}</span>
+          </div>
+
+          @if (verification.certificate.validFrom) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Valid From:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ formatDate(verification.certificate.validFrom) }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.validTo) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Valid To:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ formatDate(verification.certificate.validTo) }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.grade) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Grade:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.grade }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.percentage) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Percentage:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.percentage }}%</span>
+            </div>
+          }
+
+          @if (verification.certificate.cgpa) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b border-stone-200 py-2 dark:border-neutral-600">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">CGPA:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.cgpa }}</span>
+            </div>
+          }
+
+          @if (verification.certificate.division) {
+            <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1 border-b-0 py-2">
+              <span class="font-semibold text-stone-600 dark:text-stone-400">Division:</span>
+              <span class="text-right text-stone-900 dark:text-stone-50">{{ verification.certificate.division }}</span>
+            </div>
+          }
+        </div>
+
+        <!-- Footer Note -->
+        <div class="mt-6 text-center text-sm text-neutral-600 dark:text-neutral-400">
+          <p>This certificate has been verified by {{ branding.siteName() }}</p>
+          <p class="mt-2">For any queries, contact us at {{ branding.primaryEmail() }}</p>
+        </div>
+      }
+    </div>
+  </div>
+</div>

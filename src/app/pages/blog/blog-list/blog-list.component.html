@@ -1,0 +1,116 @@
+<!-- ============================================================
+     HERO · Blog
+============================================================ -->
+<section class="relative isolate overflow-hidden border-b border-stone-200 bg-white py-12 dark:border-white/5 dark:bg-neutral-950 sm:py-16">
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute left-0 top-12 h-64 w-64 -translate-x-1/2 animate-[shapeMorph_18s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="absolute right-0 top-1/2 h-72 w-72 translate-x-1/2 -translate-y-1/2 animate-[shapeMorph_22s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+  </div>
+  <div class="absolute inset-0 -z-20 bg-grid-faint bg-grid opacity-35 dark:bg-grid-faint-dark"></div>
+  
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl">
+      <nav class="w-full mb-3 flex flex-wrap items-center justify-start gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400" aria-label="Breadcrumb">
+        <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-gold-600 dark:hover:text-gold-300">
+          <i class="fas fa-house-chimney text-[10px]"></i>Home
+        </a>
+        <i class="fas fa-chevron-right text-[8px] text-neutral-400"></i>
+        <span class="font-medium text-neutral-700 dark:text-neutral-200">Blog</span>
+      </nav>
+      <span [class]="ui.pill.base">
+        <i class="fas fa-newspaper text-[10px]"></i> Insights
+      </span>
+      <h1 class="mt-2.5 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+        <span class="bg-gradient-brand bg-clip-text text-transparent">Latest</span>
+        <span class="text-neutral-900 dark:text-white"> Insights & Updates</span>
+      </h1>
+      <p class="mt-2 max-w-5xl text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+        Stay updated with the latest trends in technology, career tips, industry insights, and success stories from {{ branding.siteName() }}.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     POSTS GRID
+============================================================ -->
+<section class="relative isolate overflow-hidden bg-white py-12 dark:bg-neutral-950 sm:py-16">
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute right-0 top-10 h-56 w-56 translate-x-1/2 animate-[shapeMorph_18s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="absolute bottom-10 left-0 h-64 w-64 -translate-x-1/2 animate-[shapeMorph_22s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+  </div>
+  
+  <div [class]="ui.section.container">
+    @if (loading()) {
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (i of [1,2,3,4,5,6]; track 'blog-list-skeleton-' + i) {
+          <div class="rounded-xl border border-stone-200 bg-white p-3 dark:border-white/10 dark:bg-neutral-900">
+            <div class="h-40 w-full animate-pulse rounded-lg bg-stone-200/70 dark:bg-white/10"></div>
+            <div class="mt-3 h-3 w-2/3 animate-pulse rounded bg-stone-200/70 dark:bg-white/10"></div>
+            <div class="mt-2 h-4 w-full animate-pulse rounded bg-stone-200/70 dark:bg-white/10"></div>
+            <div class="mt-1.5 h-3 w-5/6 animate-pulse rounded bg-stone-200/70 dark:bg-white/10"></div>
+          </div>
+        }
+      </div>
+    } @else if (errorMessage()) {
+      <div class="rounded-xl border border-red-200 bg-red-50 p-5 text-center text-[13px] text-red-700 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+        <i class="fas fa-circle-exclamation mr-1.5"></i>{{ errorMessage() }}
+      </div>
+    } @else {
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (post of paginatedPosts(); track post._id) {
+          <article class="group relative flex h-full flex-col overflow-hidden rounded-xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-0.5 hover:border-gold-500/60 hover:shadow-[0_8px_24px_-12px_rgba(217,159,33,0.25)] dark:border-white/10 dark:bg-neutral-900">
+            <span class="absolute inset-x-0 top-0 z-10 h-0.5 origin-left scale-x-0 bg-gradient-brand transition-transform duration-300 group-hover:scale-x-100"></span>
+            @if (api.getPageImageUrl(post)) {
+              <a [routerLink]="['/blog', post.slug]" class="block overflow-hidden">
+                <img [src]="api.getPageImageUrl(post)" [alt]="post.title" loading="lazy" width="400" height="225" class="aspect-[16/10] w-full object-cover transition duration-700 group-hover:scale-105" (error)="onCardImageError($event)" />
+              </a>
+            }
+            <div class="flex flex-1 flex-col p-3.5">
+              <p class="text-[10px] font-bold uppercase tracking-widest text-gold-700 dark:text-gold-300">{{ getCatName(post.catId) }}</p>
+              <h2 class="mt-1 line-clamp-2 font-display text-[15px] font-bold leading-snug text-neutral-900 dark:text-white">
+                <a [routerLink]="['/blog', post.slug]" class="transition group-hover:text-gold-700 dark:group-hover:text-gold-300">{{ post.title }}</a>
+              </h2>
+              <p class="mt-1.5 line-clamp-2 flex-1 text-[12.5px] leading-relaxed text-neutral-600 dark:text-neutral-300">{{ api.getPageExcerpt(post) }}</p>
+              <div class="mt-3 flex items-center justify-between border-t border-stone-100 pt-2.5 text-[10.5px] text-neutral-500 dark:border-white/5 dark:text-neutral-400">
+                <span class="inline-flex items-center gap-1"><i class="far fa-calendar text-gold-500"></i>{{ api.formatDate(post.createdAt) }}</span>
+                <span class="inline-flex items-center gap-1"><i class="far fa-clock text-gold-500"></i>{{ api.getReadTime(post.desc || '') }} min</span>
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="col-span-full rounded-xl border border-stone-200 bg-white p-5 text-center text-[13px] text-neutral-500 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-400">No articles published yet.</p>
+        }
+      </div>
+
+      @if (paginationInfo().totalPages > 1) {
+        <div class="mt-6 flex items-center justify-center gap-1.5">
+          <button [disabled]="!paginationInfo().hasPreviousPage" (click)="setPage(currentPage() - 1)"
+                  class="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-200 disabled:hover:text-neutral-600 dark:border-white/10 dark:text-neutral-300 dark:hover:border-gold-400 dark:hover:text-gold-300">
+            <i class="fas fa-chevron-left text-[10px]"></i>
+          </button>
+          @for (page of api.generatePageNumbers(currentPage(), paginationInfo().totalPages); track 'blog-list-page-' + page + '-' + $index) {
+            <button (click)="setPage(page)"
+                    class="grid h-8 min-w-8 place-items-center rounded-lg px-2 text-[12px] font-bold transition"
+                    [class.bg-gold-500]="page === currentPage()"
+                    [class.text-neutral-950]="page === currentPage()"
+                    [class.shadow-soft]="page === currentPage()"
+                    [class.border]="page !== currentPage()"
+                    [class.border-stone-200]="page !== currentPage()"
+                    [class.text-neutral-600]="page !== currentPage()"
+                    [class.hover:border-gold-500]="page !== currentPage()"
+                    [class.hover:text-gold-600]="page !== currentPage()"
+                    [class.dark:border-white/10]="page !== currentPage()"
+                    [class.dark:text-neutral-300]="page !== currentPage()">
+              {{ page }}
+            </button>
+          }
+          <button [disabled]="!paginationInfo().hasNextPage" (click)="setPage(currentPage() + 1)"
+                  class="grid h-8 w-8 place-items-center rounded-lg border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:border-stone-200 disabled:hover:text-neutral-600 dark:border-white/10 dark:text-neutral-300 dark:hover:border-gold-400 dark:hover:text-gold-300">
+            <i class="fas fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+      }
+    }
+  </div>
+</section>

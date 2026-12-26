@@ -1,0 +1,307 @@
+<!-- ============================================================
+     HERO · Career
+============================================================ -->
+<section class="relative isolate overflow-hidden bg-white pb-16 pt-8 dark:bg-neutral-950 sm:pb-20 sm:pt-10">
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -left-24 top-12 h-64 w-64 animate-[shapeMorph_18s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5"></div>
+    <div class="absolute right-0 top-1/2 h-72 w-72 -translate-y-1/2 animate-[shapeMorph_22s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5"></div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl">
+      <!-- breadcrumb -->
+      <nav class="w-full mb-3 flex flex-wrap items-center justify-start gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400" aria-label="Breadcrumb">
+        <a routerLink="/" class="transition hover:text-neutral-900 dark:hover:text-white">
+          <i class="fas fa-house-chimney mr-1"></i>Home
+        </a>
+        <i class="fas fa-chevron-right text-[9px] opacity-50"></i>
+        <span class="font-medium text-neutral-700 dark:text-neutral-200">Career</span>
+      </nav>
+
+      <span class="inline-flex items-center gap-2 rounded-full bg-gold-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+        <i class="fas fa-briefcase text-[10px]"></i>We&rsquo;re hiring
+      </span>
+
+      <h1 class="mt-2.5 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+        <span class="text-neutral-900 dark:text-white">Join</span>
+        <span class="text-neutral-900 dark:text-white"> Our Team</span>
+      </h1>
+      <p class="mt-2 max-w-5xl text-[13px] leading-relaxed text-neutral-600 dark:text-stone-300">
+        Be part of a dynamic team that's shaping the future of tech education. Explore exciting career opportunities and grow with us.
+      </p>
+
+      <div class="mt-5 flex flex-wrap gap-2">
+        <button
+          type="button"
+          (click)="scrollToOpenings()"
+          class="inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-[12px] font-bold text-white shadow-md transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400"
+        >
+          <i class="fas fa-magnifying-glass text-[10px]"></i>View open roles
+        </button>
+        <button
+          type="button"
+          (click)="applyForJob()"
+          class="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-4 py-2 text-[12px] font-bold text-neutral-700 transition hover:border-neutral-900 hover:text-neutral-900 dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:border-white dark:hover:text-white"
+        >
+          <i class="fas fa-paper-plane text-[10px]"></i>Send your CV
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FLOATING STATS · half on hero / half on next section
+============================================================ -->
+<div class="relative z-10 -mt-10 -mb-10 sm:-mt-12 sm:-mb-12" [class.hidden]="!stats().length">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+      @for (stat of stats(); track stat.label + '-' + $index) {
+        <article class="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 shadow-[0_10px_30px_-12px_rgba(15,23,42,0.18)] ring-1 ring-black/[0.02] transition-all duration-300 hover:-translate-y-0.5 hover:border-neutral-400 hover:shadow-[0_14px_36px_-12px_rgba(9,9,11,0.22)] dark:border-white/10 dark:bg-neutral-900 dark:shadow-[0_10px_30px_-12px_rgba(0,0,0,0.55)] dark:ring-white/5">
+          <span class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-neutral-900 transition-transform duration-300 group-hover:scale-x-100 dark:bg-white"></span>
+          <p class="font-display text-xl font-extrabold leading-none text-neutral-900 dark:text-white sm:text-2xl">{{ stat.value }}</p>
+          <p class="mt-1 text-[10px] font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">{{ stat.label }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     WHY WORK WITH US
+============================================================ -->
+<section class="relative bg-white pb-10 pt-16 dark:bg-neutral-950 sm:pt-20">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+        Our culture
+      </span>
+      <h2 class="mt-2 font-display text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+        What it&rsquo;s like working at <span class="text-neutral-900 dark:text-white">{{ branding.siteName() }}</span>
+      </h2>
+      <p class="mt-2 text-[13px] leading-relaxed text-neutral-600 dark:text-stone-300">
+        Less politics, more shipping. We invest in people and let them do their best work.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      @for (v of values(); track v.title + '-' + $index) {
+        <article class="group relative overflow-hidden rounded-2xl border border-stone-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-gold-500/60 hover:shadow-md dark:border-white/10 dark:bg-neutral-950">
+          <div class="grid h-10 w-10 place-items-center rounded-xl bg-neutral-500/10 text-neutral-800 transition group-hover:bg-neutral-900 group-hover:text-white dark:text-neutral-200 dark:group-hover:bg-neutral-100 dark:group-hover:text-neutral-900">
+            <i class="fas {{ v.icon }} text-sm"></i>
+          </div>
+          <h3 class="mt-3 text-[14px] font-bold text-neutral-900 dark:text-white">{{ v.title }}</h3>
+          <p class="mt-1 text-[12px] leading-relaxed text-neutral-600 dark:text-neutral-400">{{ v.description }}</p>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     OPEN POSITIONS
+============================================================ -->
+<section id="openings" class="relative bg-white py-12 dark:bg-neutral-950">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col items-start justify-between gap-3 sm:flex-row sm:items-end">
+      <div>
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+          Open roles
+        </span>
+        <h2 class="mt-2 font-display text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+          Find your <span class="text-neutral-900 dark:text-white">next role</span>
+        </h2>
+        <p class="mt-1 text-[13px] text-neutral-600 dark:text-neutral-400">
+          {{ filteredJobs().length }} open position{{ filteredJobs().length === 1 ? '' : 's' }} across our teams.
+        </p>
+      </div>
+    </div>
+
+    <!-- department filter -->
+    <div class="-mx-4 mt-5 flex snap-x items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      @for (dept of departments(); track $index) {
+        <button
+          type="button"
+          (click)="setDepartment(dept)"
+          class="inline-flex flex-none snap-start items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition"
+          [class.border-neutral-900]="activeDepartment() === dept"
+          [class.bg-neutral-900]="activeDepartment() === dept"
+          [class.text-white]="activeDepartment() === dept"
+          [class.shadow-sm]="activeDepartment() === dept"
+          [class.dark:bg-white]="activeDepartment() === dept"
+          [class.dark:text-neutral-950]="activeDepartment() === dept"
+          [class.border-stone-200]="activeDepartment() !== dept"
+          [class.bg-white]="activeDepartment() !== dept"
+          [class.text-neutral-700]="activeDepartment() !== dept"
+          [class.hover:border-neutral-900]="activeDepartment() !== dept"
+          [class.hover:text-neutral-900]="activeDepartment() !== dept"
+          [class.dark:border-white/10]="activeDepartment() !== dept"
+          [class.dark:bg-neutral-900]="activeDepartment() !== dept"
+          [class.dark:text-stone-300]="activeDepartment() !== dept"
+        >
+          {{ dept }}
+          <span
+            class="rounded-full px-1.5 text-[10px]"
+            [class.bg-white/25]="activeDepartment() === dept"
+            [class.bg-stone-100]="activeDepartment() !== dept"
+            [class.text-neutral-700]="activeDepartment() !== dept"
+            [class.dark:bg-white/10]="activeDepartment() !== dept"
+            [class.dark:text-stone-300]="activeDepartment() !== dept"
+          >{{ departmentCount(dept) }}</span>
+        </button>
+      }
+    </div>
+
+    <!-- jobs grid -->
+    @if (filteredJobs().length > 0) {
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        @for (job of filteredJobs(); track job.id) {
+          <article class="group relative flex flex-col gap-3 rounded-2xl border border-stone-200 bg-white p-4 ring-1 ring-transparent transition hover:-translate-y-0.5 hover:border-gold-400/70 hover:shadow-lg hover:ring-gold-500/15 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-gold-500/50">
+            <!-- header -->
+            <div class="flex items-start justify-between gap-3">
+              <div class="min-w-0 flex-1">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider {{ badgeClass(job.type) }}">
+                    {{ job.type }}
+                  </span>
+                  <span class="text-[10px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+                    {{ job.department }}
+                  </span>
+                </div>
+                <h3 class="mt-1.5 text-[15px] font-bold leading-snug text-neutral-900 transition group-hover:text-neutral-900 dark:text-white dark:group-hover:text-white">
+                  {{ job.title }}
+                </h3>
+              </div>
+              <span class="hidden text-[10px] text-neutral-400 dark:text-neutral-500 sm:block">{{ job.posted }}</span>
+            </div>
+
+            <!-- meta -->
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11.5px] text-neutral-600 dark:text-neutral-400">
+              @if (job.location) {
+                <span class="inline-flex items-center gap-1.5"><i class="fas fa-location-dot text-neutral-400"></i>{{ job.location }}</span>
+              }
+              @if (job.experience) {
+                <span class="inline-flex items-center gap-1.5"><i class="fas fa-clock text-neutral-400"></i>{{ job.experience }}</span>
+              }
+            </div>
+
+            <!-- tags -->
+            <div class="flex flex-wrap gap-1.5">
+              @for (tag of job.tags; track $index) {
+                <span class="rounded-md bg-stone-100 px-2 py-0.5 text-[10.5px] font-semibold text-neutral-700 dark:bg-white/5 dark:text-stone-300">
+                  {{ tag }}
+                </span>
+              }
+            </div>
+
+            <!-- actions -->
+            <div class="mt-1 flex items-center justify-between border-t border-stone-100 pt-3 dark:border-white/5">
+              <span class="text-[10px] text-neutral-400 dark:text-neutral-500 sm:hidden">{{ job.posted }}</span>
+              <button
+                type="button"
+                (click)="applyForJob(job)"
+                class="ml-auto inline-flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400"
+              >
+                Apply now <i class="fas fa-arrow-right text-[9px]"></i>
+              </button>
+            </div>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="mx-auto mt-8 flex max-w-md flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-8 text-center dark:border-white/10 dark:bg-neutral-900">
+        <div class="grid h-14 w-14 place-items-center rounded-2xl bg-neutral-500/10 dark:bg-white/10">
+          <i class="fas fa-briefcase text-xl text-neutral-700 dark:text-neutral-300"></i>
+        </div>
+        <p class="text-sm font-semibold text-neutral-800 dark:text-stone-200">No openings in {{ activeDepartment() }} right now</p>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400">Send us your CV — we&rsquo;ll reach out when a fit comes up.</p>
+        <button (click)="applyForJob()" class="mt-1 rounded-full bg-neutral-900 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400">
+          Send my CV
+        </button>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ============================================================
+     PERKS & BENEFITS
+============================================================ -->
+<section class="relative bg-white py-12 dark:bg-neutral-950">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+        Benefits
+      </span>
+      <h2 class="mt-2 font-display text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+        Perks that <span class="bg-gradient-brand bg-clip-text text-transparent">actually matter</span>
+      </h2>
+      <p class="mt-2 text-[13px] leading-relaxed text-neutral-600 dark:text-stone-300">
+        We invest in your wellbeing, growth and the work you do every day.
+      </p>
+    </div>
+
+    <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      @for (p of perks(); track p.title + '-' + $index) {
+        <article class="flex items-start gap-3 rounded-2xl border border-stone-200 bg-white p-4 transition hover:-translate-y-0.5 hover:border-gold-500/60 hover:shadow-md dark:border-white/10 dark:bg-neutral-950">
+          <div class="grid h-11 w-11 flex-none place-items-center rounded-xl bg-linear-to-br from-gold-500/15 to-amber-500/10 text-gold-600 dark:text-gold-300">
+            <i class="fas {{ p.icon }} text-base"></i>
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-[13.5px] font-bold text-neutral-900 dark:text-white">{{ p.title }}</h3>
+            <p class="mt-0.5 text-[12px] leading-relaxed text-neutral-600 dark:text-neutral-400">{{ p.description }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA · don't see a role
+============================================================ -->
+<section class="relative bg-white py-12 dark:bg-neutral-950">
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+    <div class="relative overflow-hidden rounded-3xl border border-stone-200 bg-linear-to-br from-gold-500/10 via-white to-brand-500/10 p-8 text-center shadow-sm dark:border-white/10 dark:from-gold-500/15 dark:via-neutral-900 dark:to-brand-500/15 sm:p-10">
+      <div class="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-gold-500/20 blur-3xl"></div>
+      <div class="pointer-events-none absolute -bottom-12 -left-10 h-44 w-44 rounded-full bg-brand-500/20 blur-3xl"></div>
+
+      <div class="relative">
+        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-700 ring-1 ring-gold-500/20 backdrop-blur dark:bg-white/5 dark:text-gold-300">
+          <i class="fas fa-paper-plane text-[10px]"></i>Open application
+        </span>
+        <h2 class="mt-3 font-display text-xl font-extrabold tracking-tight text-neutral-900 dark:text-white sm:text-2xl">
+          Don&rsquo;t see a role that fits?
+        </h2>
+        <p class="mx-auto mt-2 max-w-xl text-[13px] leading-relaxed text-neutral-600 dark:text-stone-300">
+          We&rsquo;re always interested in meeting talented people. Send us your CV and a note about what you&rsquo;d like to do — we&rsquo;ll be in touch.
+        </p>
+
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2">
+          <button
+            type="button"
+            (click)="applyForJob()"
+            class="inline-flex items-center gap-2 rounded-full bg-gold-500 px-5 py-2 text-[12px] font-bold text-white shadow-md transition hover:bg-gold-600 dark:text-neutral-950 dark:hover:bg-gold-400"
+          >
+            <i class="fas fa-paper-plane text-[10px]"></i>Send your CV
+          </button>
+          <a
+            routerLink="/contact"
+            class="inline-flex items-center gap-2 rounded-full border border-stone-300 bg-white px-5 py-2 text-[12px] font-bold text-neutral-700 transition hover:border-gold-500 hover:text-gold-700 dark:border-white/15 dark:bg-white/5 dark:text-stone-200 dark:hover:border-gold-400 dark:hover:text-gold-300"
+          >
+            <i class="fas fa-message text-[10px]"></i>Talk to HR
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     LEAD FORM
+============================================================ -->
+<app-lead-form
+  [courseTitle]="selectedJob()"
+  [isOpen]="showLeadForm()"
+  (closed)="showLeadForm.set(false)"
+  source="career-page"
+/>

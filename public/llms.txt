@@ -1,0 +1,24 @@
+# Tech Mantra
+
+> Tech Mantra is a Jaipur-based training institute offering AI, Full Stack, VFX, CAD, and engineering programs — hands-on, mentor-led, and career-focused.
+
+## Pages
+
+- [Home](https://www.techmantraindia.org/)
+- [Courses](https://www.techmantraindia.org/courses)
+- [Services](https://www.techmantraindia.org/services)
+- [Workshops](https://www.techmantraindia.org/workshops)
+- [Blog](https://www.techmantraindia.org/blog)
+- [About](https://www.techmantraindia.org/about)
+- [Contact](https://www.techmantraindia.org/contact)
+- [Registration](https://www.techmantraindia.org/registration)
+- [Gallery](https://www.techmantraindia.org/gallery)
+- [Careers](https://www.techmantraindia.org/career)
+- [FAQ](https://www.techmantraindia.org/faq)
+- [Testimonials](https://www.techmantraindia.org/testimonials)
+
+## Contact
+
+- Email: techmantraindia26@gmail.com
+- Phone: +91 95499 43300
+- Address: Jaipur, Rajasthan, India

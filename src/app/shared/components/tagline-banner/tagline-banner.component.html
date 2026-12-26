@@ -1,0 +1,43 @@
+    <section class="relative overflow-hidden bg-linear-to-r from-neutral-900 via-neutral-800 to-neutral-900 py-10 dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950 sm:py-14">
+      <!-- Decorative background -->
+      <div class="absolute inset-0 bg-mesh-dark opacity-60"></div>
+      <div class="pointer-events-none absolute -left-20 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-white/5 blur-3xl"></div>
+      <div class="pointer-events-none absolute -right-20 top-1/2 h-64 w-64 -translate-y-1/2 rounded-full bg-white/5 blur-3xl"></div>
+      <svg class="pointer-events-none absolute left-8 top-6 h-16 w-16 text-white/10 sm:h-20 sm:w-20" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <polygon points="50,5 95,30 95,70 50,95 5,70 5,30" />
+      </svg>
+      <svg class="pointer-events-none absolute bottom-6 right-8 h-12 w-12 text-white/10 sm:h-16 sm:w-16" viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+        <polygon points="50,5 95,30 95,70 50,95 5,70 5,30" />
+      </svg>
+
+      <div class="relative mx-auto max-w-5xl px-4 text-center sm:px-6 lg:px-8">
+        @if (eyebrow()) {
+          <p class="text-[10px] font-bold uppercase tracking-[0.25em] text-gold-400 sm:text-xs">{{ eyebrow() }}</p>
+        }
+        <h2 class="mt-2 font-display text-xl font-extrabold leading-tight text-white sm:text-2xl lg:text-3xl">
+          {{ tagline() }}
+        </h2>
+        @if (description()) {
+          <p class="mx-auto mt-3 max-w-2xl text-[13px] leading-relaxed text-neutral-300 sm:text-sm">
+            {{ description() }}
+          </p>
+        }
+        @if (ctaLabel() && ctaLink()) {
+          <div class="mt-5">
+            <a [routerLink]="ctaLink()" class="group inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:-translate-y-0.5 hover:bg-neutral-200 hover:shadow-lg sm:text-sm">
+              {{ ctaLabel() }}
+              <i class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-0.5"></i>
+            </a>
+          </div>
+        }
+        @if (showPhone() && phone()) {
+          <div class="mt-4">
+            <a [href]="'tel:' + phone()" class="inline-flex items-center gap-2 text-sm font-semibold text-neutral-300 transition hover:text-neutral-200">
+              <i class="fas fa-phone-volume text-xs"></i>
+              {{ phone() }}
+            </a>
+          </div>
+        }
+      </div>
+    </section>
+  

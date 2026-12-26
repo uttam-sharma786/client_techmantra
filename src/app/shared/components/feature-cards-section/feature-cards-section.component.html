@@ -1,0 +1,82 @@
+@if (items().length) {
+  <section [class]="sectionClass()">
+    <div [class]="ui.section.container">
+      <app-section-header
+        [eyebrow]="eyebrow() || categoryName()"
+        [title]="title() || categoryName()"
+        [description]="description() || categoryDesc()"
+        align="center"
+        [size]="headerSize()"
+      />
+      <div
+        class="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6"
+        [class.lg:grid-cols-3]="columns() === 3"
+        [class.lg:grid-cols-4]="columns() === 4"
+      >
+        @for (item of items(); track item.title + '-' + $index; let i = $index) {
+          <article
+            class="group relative flex h-full flex-col overflow-hidden rounded-3xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_24px_48px_-20px_rgba(9,9,11,0.22)] dark:border-white/10 dark:bg-neutral-900"
+          >
+            <!-- Top hover accent line -->
+            <span
+              class="absolute inset-x-0 top-0 z-20 h-1 origin-left scale-x-0 bg-neutral-900 transition-transform duration-500 group-hover:scale-x-100 dark:bg-gold-400"
+            ></span>
+
+            <!-- Media Container -->
+            <div class="relative aspect-[16/10] w-full overflow-hidden bg-stone-100 dark:bg-neutral-950">
+              @if (item.image) {
+                <img
+                  [src]="item.image"
+                  [alt]="item.title"
+                  loading="lazy"
+                  width="600"
+                  height="375"
+                  class="absolute inset-0 h-full w-full object-cover object-center transition duration-700 ease-out group-hover:scale-105"
+                  (error)="onImageError(item, $event)"
+                />
+                <!-- Contrast gradient scrim -->
+                <div class="absolute inset-0 bg-linear-to-t from-neutral-950/75 via-neutral-950/20 to-transparent"></div>
+              } @else {
+                <!-- Branded Aesthetic Gradient Fallback -->
+                <div class="absolute inset-0 flex items-center justify-center bg-linear-to-br from-stone-100 via-stone-200/60 to-stone-100 dark:from-neutral-900 dark:via-neutral-800 dark:to-neutral-950">
+                  <div class="pointer-events-none h-28 w-28 rounded-full bg-neutral-900/5 blur-xl dark:bg-white/5"></div>
+                  @if (item.icon) {
+                    <i [class]="item.icon + ' text-3xl text-neutral-300 transition duration-500 group-hover:scale-110 dark:text-neutral-700'"></i>
+                  }
+                </div>
+              }
+
+              <!-- Floating Icon Badge -->
+              @if (item.icon) {
+                <span
+                  class="absolute left-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-2xl bg-white/95 text-neutral-900 shadow-soft backdrop-blur-md ring-1 ring-black/5 transition duration-300 group-hover:-translate-y-0.5 group-hover:shadow-md dark:bg-neutral-900/90 dark:text-gold-400 dark:ring-white/10"
+                >
+                  <i [class]="item.icon + ' text-base'"></i>
+                </span>
+              }
+
+              <!-- Step Index Badge -->
+              <span
+                class="absolute right-4 top-4 z-10 inline-flex items-center rounded-full border border-white/20 bg-neutral-950/70 px-2.5 py-0.5 text-[11px] font-bold text-white/90 backdrop-blur-md"
+                aria-hidden="true"
+              >
+                {{ (i + 1) < 10 ? '0' + (i + 1) : i + 1 }}
+              </span>
+            </div>
+
+            <!-- Card Content Body -->
+            <div class="relative flex flex-1 flex-col p-6 sm:p-7">
+              <h3 class="font-display text-lg font-bold leading-snug text-neutral-900 transition duration-300 group-hover:text-gold-600 dark:text-white dark:group-hover:text-gold-400 sm:text-xl">
+                {{ item.title }}
+              </h3>
+              <p class="mt-2.5 flex-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-[15px]">
+                {{ item.desc }}
+              </p>
+            </div>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+  

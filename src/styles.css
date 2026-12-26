@@ -1,0 +1,265 @@
+@import 'tailwindcss';
+
+/* Load the typography plugin (v4 uses @plugin for JS-based plugins) */
+@plugin "@tailwindcss/typography";
+
+/* Custom-variant: class-based dark mode (was `darkMode: 'class'` in v3 config) */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Design tokens migrated from tailwind.config.ts (v3) to CSS-first @theme (v4) */
+@theme {
+  /* Colors — `gold` is the single source of truth; `brand-*` is an alias kept
+     for existing utility classes (bg-brand-500, text-brand-400, ...). */
+  --color-gold-50: #fdfaf0;
+  --color-gold-100: #faf3dc;
+  --color-gold-200: #f4e6b4;
+  --color-gold-300: #ecd58a;
+  --color-gold-400: #d9ae48;
+  --color-gold-500: #c58d21;
+  --color-gold-600: #a9741b;
+  --color-gold-700: #875c16;
+  --color-gold-800: #664512;
+  --color-gold-900: #48310c;
+  --color-gold-950: #2a1d07;
+
+  --color-brand-50: var(--color-gold-50);
+  --color-brand-100: var(--color-gold-100);
+  --color-brand-200: var(--color-gold-200);
+  --color-brand-300: var(--color-gold-300);
+  --color-brand-400: var(--color-gold-400);
+  --color-brand-500: var(--color-gold-500);
+  --color-brand-600: var(--color-gold-600);
+  --color-brand-700: var(--color-gold-700);
+  --color-brand-800: var(--color-gold-800);
+  --color-brand-900: var(--color-gold-900);
+  --color-brand-950: var(--color-gold-950);
+
+  /* Font families */
+  --font-sans: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+  --font-display: 'Plus Jakarta Sans', Inter, system-ui, sans-serif;
+
+  /* Box shadows */
+  --shadow-soft: 0 8px 24px -12px rgba(9, 9, 11, 0.22);
+  --shadow-brand: 0 4px 14px 0 rgba(197, 141, 33, 0.35);
+  --shadow-brand-lg: 0 10px 30px -5px rgba(169, 116, 27, 0.38);
+
+  /* Background images */
+  --background-image-gradient-brand: linear-gradient(135deg, #a9741b 0%, #c58d21 48%, #875c16 100%);
+  --background-image-mesh-light:
+    radial-gradient(at 14% 16%, rgba(197, 141, 33, 0.14) 0px, transparent 52%),
+    radial-gradient(at 86% 10%, rgba(169, 116, 27, 0.09) 0px, transparent 48%),
+    radial-gradient(at 48% 92%, rgba(24, 24, 27, 0.05) 0px, transparent 55%);
+  --background-image-mesh-dark:
+    radial-gradient(at 14% 16%, rgba(197, 141, 33, 0.16) 0px, transparent 52%),
+    radial-gradient(at 86% 10%, rgba(169, 116, 27, 0.11) 0px, transparent 48%),
+    radial-gradient(at 48% 92%, rgba(0, 0, 0, 0.28) 0px, transparent 55%);
+  --background-image-grid-faint:
+    linear-gradient(rgba(23, 23, 23, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(23, 23, 23, 0.07) 1px, transparent 1px);
+  --background-image-grid-faint-dark:
+    linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+
+  /* Background size */
+  --background-size-grid: 40px 40px;
+
+  /* Animations — only tokens actually used by templates live here.
+     `animate-spin` intentionally NOT overridden: keep Tailwind's builtin 1s
+     spin for loading indicators (a slow 18s override made spinners crawl). */
+  --animate-fade-in: fadeIn 0.6s ease-out both;
+  --animate-fade-up: fadeUp 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-slide-in-right: slideInRight 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  --animate-scale-in: scaleIn 0.5s ease-out both;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-spin-slow: spinSlow 28s linear infinite;
+  --animate-spin-reverse: spinReverse 22s linear infinite;
+  --animate-gradient-shift: gradientShift 8s ease-in-out infinite;
+  --animate-ken-burns: kenBurns 18s ease-in-out infinite;
+  --animate-fade-up-hero: fadeUp 0.8s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+  /* Carousel dot progress — duration overridden inline per-slide via animation-duration. */
+  --animate-carousel-progress: carouselProgress 5s linear forwards;
+  /* Logo marquee — seamless -50% loop; duration overridden inline per-set. */
+  --animate-logo-marquee: logoMarquee 30s linear infinite;
+
+/* Keyframes — only those referenced by the tokens above. */
+  @keyframes kenBurns {
+    0%, 100% { transform: scale(1.04) translate3d(0, 0, 0); }
+    50% { transform: scale(1.08) translate3d(-1%, -1%, 0); }
+  }
+  @keyframes fadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes fadeUp {
+    0% { opacity: 0; transform: translateY(18px); }
+    100% { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes slideInRight {
+    0% { opacity: 0; transform: translateX(28px); }
+    100% { opacity: 1; transform: translateX(0); }
+  }
+  @keyframes scaleIn {
+    0% { opacity: 0; transform: scale(0.96); }
+    100% { opacity: 1; transform: scale(1); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0px) rotate(0deg); }
+    50% { transform: translateY(-18px) rotate(2deg); }
+  }
+  @keyframes spinSlow {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  @keyframes spinReverse {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(-360deg); }
+  }
+  @keyframes gradientShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  @keyframes logoMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+
+  /* Transition timing function */
+  --ease-smooth: cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Referenced by arbitrary `animate-[shapeMorph_…]` utilities in templates —
+   kept outside @theme so the keyframes are always emitted. */
+@keyframes carouselProgress {
+  0% { transform: scaleX(0); }
+  100% { transform: scaleX(1); }
+}
+@keyframes shapeMorph {
+  0%, 100% { border-radius: 38% 62% 63% 37% / 41% 44% 56% 59%; }
+  34% { border-radius: 63% 37% 41% 59% / 60% 41% 59% 40%; }
+  67% { border-radius: 54% 46% 32% 68% / 49% 60% 40% 51%; }
+}
+@layer base {
+  html, body {
+    max-width: 100%;
+    /* Keep horizontal overflow clipped while preserving sticky behavior. */
+    overflow-x: clip;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    @apply min-w-0;
+  }
+  body {
+    @apply bg-stone-50 text-neutral-900 antialiased font-sans;
+    @apply transition-colors duration-300;
+    font-feature-settings: 'liga' 1, 'kern' 1;
+  }
+  .dark body {
+    @apply bg-neutral-950 text-neutral-100;
+  }
+  ::selection {
+    @apply bg-gold-200/80 text-neutral-900;
+  }
+  .dark ::selection {
+    @apply bg-gold-500/35 text-white;
+  }
+
+  /*
+   * Gradient brand text (bg-gradient-brand + bg-clip-text) is tuned for LIGHT
+   * backgrounds. On DARK surfaces the mid/dark gold stops disappear, so headings
+   * look grey instead of golden. Override ONLY the text-clipped gradient in dark
+   * mode with brighter gold stops so it stays readable + golden (SSOT override).
+   */
+  .dark .bg-gradient-brand.bg-clip-text {
+    background-image: linear-gradient(135deg, #f4e6b4 0%, #d9ae48 38%, #c58d21 72%, #a9741b 100%);
+  }
+
+  /*
+   * CMS rich-text (`innerHTML` + .prose) overflow safety — applies to every
+   * detail page (industry, blog, workshop, service, course, page, faq).
+   * WYSIWYG content can contain wide tables, pre blocks, fixed-width iframes
+   * and unbroken URLs that blow out mobile layouts; constrain them all here.
+   */
+  .prose {
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+  .prose :where(img, video, iframe, embed, object) {
+    max-width: 100%;
+    height: auto;
+  }
+  .prose :where(table) {
+    display: block;
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose :where(pre) {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .prose :where(a) {
+    overflow-wrap: anywhere;
+  }
+
+  /*
+   * Dark mode prose / rich text HTML override
+   * Dynamic rich-text content rendered via innerHTML often has hardcoded inline colors or light backgrounds from WYSIWYG editors.
+   * In dark mode, ensure text is crisp, legible, and all inline light backgrounds are neutralized.
+   */
+  .dark .prose {
+    --tw-prose-body: #d4d4d4;
+    --tw-prose-headings: #ffffff;
+    --tw-prose-lead: #a3a3a3;
+    --tw-prose-links: #ecd58a;
+    --tw-prose-bold: #ffffff;
+    --tw-prose-counters: #a3a3a3;
+    --tw-prose-bullets: #d9ae48;
+    --tw-prose-hr: rgba(255, 255, 255, 0.1);
+    --tw-prose-quotes: #f5f5f5;
+    --tw-prose-quote-borders: #c58d21;
+    --tw-prose-captions: #a3a3a3;
+    --tw-prose-code: #ecd58a;
+    --tw-prose-pre-code: #e5e5e5;
+    --tw-prose-pre-bg: #171717;
+    --tw-prose-th-borders: rgba(255, 255, 255, 0.15);
+    --tw-prose-td-borders: rgba(255, 255, 255, 0.08);
+    color: #d4d4d4;
+  }
+
+  .dark .prose :where(p, span, div, li, em, i, td, blockquote, label, small, strong, b, h1, h2, h3, h4, h5, h6, ul, ol, a, section, article) {
+    background-color: transparent !important;
+    background: transparent !important;
+  }
+
+  .dark .prose :where(p, span, div, li, em, i, td, blockquote, label, small) {
+    color: #d4d4d4 !important;
+  }
+
+  .dark .prose :where(h1, h2, h3, h4, h5, h6, strong, b, th) {
+    color: #ffffff !important;
+  }
+
+  .dark .prose :where(a) {
+    color: #ecd58a !important;
+  }
+
+  .dark .prose :where(a:hover) {
+    color: #f4e6b4 !important;
+  }
+
+  .dark .prose pre,
+  .dark .prose pre * {
+    background-color: #171717 !important;
+    color: #e5e5e5 !important;
+  }
+
+  .dark .prose code:not(pre code) {
+    background-color: rgba(255, 255, 255, 0.08) !important;
+    color: #ecd58a !important;
+  }
+}
+
+
+

@@ -1,0 +1,82 @@
+# Keep in sync with buildFullPublicSiteHtaccess in admin/backend/src/utils/public-branding-builder.util.ts
+# (empty api base = no proxy rules). Full merged deploy file: GET {api}/institutes/public/htaccess
+
+Modpagespeed off
+RewriteEngine On
+
+# Force HTTPS
+RewriteCond %{HTTPS} off
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+# --- Canonical host redirects (default; must match buildCanonicalHostRedirectBlock in admin/backend/src/utils/public-branding-builder.util.ts) ---
+# Prefer deploying the full file from GET {api}/institutes/public/htaccess so DB branding.canonicalRedirectHosts stays authoritative.
+RewriteCond %{HTTP_HOST} ^techmantraindia\.com$ [NC,OR]
+RewriteCond %{HTTP_HOST} ^techmantraindia\.org$ [NC]
+RewriteRule ^ https://www.techmantraindia.org%{REQUEST_URI} [L,R=301]
+
+# Remove trailing slash (except root)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_URI} (.+)/$
+RewriteRule ^ %1 [L,R=301]
+
+# If an existing asset or directory is requested, serve it directly
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Otherwise, send all requests to index.html (Angular SPA routing)
+RewriteRule ^ /index.html [L]
+
+# Security headers
+<IfModule mod_headers.c>
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+    # unload=* — avoids Chrome "[Violation] unload is not allowed" from GTM/GA/Ads (legacy unload listeners).
+    # Geolocation/camera etc. remain denied for embeds and scripts.
+    Header always set Permissions-Policy "geolocation=(), microphone=(), camera=(), payment=(), usb=(), unload=*"
+    Header always set Cross-Origin-Opener-Policy "same-origin"
+    Header always set Cross-Origin-Resource-Policy "same-site"
+    Header always set X-Permitted-Cross-Domain-Policies "none"
+
+    # CSP: same-origin default; allow Google Fonts, FA CDN, GA/GTM, Ads conversion scripts,
+    # Instagram embed iframe, and existing inline/bootstrap scripts.
+    Header always set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; img-src 'self' data: https: blob:; font-src 'self' data: https://cdnjs.cloudflare.com https://fonts.gstatic.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://fonts.googleapis.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://www.googletagservices.com https://googleads.g.doubleclick.net https://www.googleadservices.com https://pagead2.googlesyndication.com; connect-src 'self' https: wss:; manifest-src 'self' https:; frame-src 'self' https://www.instagram.com https://instagram.com https://www.youtube.com https://www.youtube-nocookie.com https://www.googletagmanager.com; frame-ancestors 'self'; form-action 'self';"
+
+    # Cache: hashed JS/CSS forever, HTML never
+    <FilesMatch "\.(?:js|css|woff2?|ttf|eot|svg|png|jpg|jpeg|webp|gif|ico)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+    <FilesMatch "\.(?:html|webmanifest|json)$">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </FilesMatch>
+</IfModule>
+
+# Gzip compression
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css text/javascript application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+
+# Brotli compression (when available on host)
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/css text/javascript application/javascript application/json image/svg+xml application/manifest+json
+</IfModule>
+
+# Cache hashed assets for 1 year (Angular uses content hashing)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType font/woff "access plus 1 year"
+    ExpiresByType font/ttf "access plus 1 year"
+
+    # Don't cache HTML (Angular index.html should always be fresh)
+    ExpiresByType text/html "access plus 0 seconds"
+    ExpiresByType application/manifest+json "access plus 0 seconds"
+</IfModule>

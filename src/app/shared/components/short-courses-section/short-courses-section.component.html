@@ -1,0 +1,109 @@
+@if (items().length) {
+  <section #sectionEl [class]="'scroll-mt-20 ' + sectionClass()">
+    <div [class]="ui.section.container">
+      <app-section-header
+        eyebrow="Quick Upskilling"
+        title="Short Courses"
+        description="Focused, hands-on programs designed to upskill fast."
+        align="center"
+        [size]="headerSize()"
+      />
+      <div class="mt-8 grid grid-cols-1 gap-4 sm:mt-10 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6">
+        @for (item of items(); track item._id || item.slug || $index) {
+          <article
+            class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white transition-all duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_20px_40px_-18px_rgba(9,9,11,0.25)] dark:border-white/10 dark:bg-neutral-900"
+          >
+            <a [routerLink]="['/courses', item.slug || item._id]" [attr.aria-label]="item.title" class="flex flex-1 flex-col">
+              <div class="relative aspect-[16/9] w-full overflow-hidden bg-stone-100 dark:bg-neutral-950">
+                @if (api.resolvePageImage(item)) {
+                  <img
+                    [src]="api.resolvePageImage(item)"
+                    [alt]="item.title"
+                    loading="lazy"
+                    width="640"
+                    height="360"
+                    class="absolute inset-0 h-full w-full object-cover transition duration-700 ease-out group-hover:scale-105"
+                    (error)="api.markPageImageFailed(item)"
+                  />
+                } @else {
+                  <div class="absolute inset-0 grid place-items-center bg-linear-to-br from-stone-100 to-stone-200 text-neutral-400 dark:from-neutral-900 dark:to-neutral-950 dark:text-neutral-600">
+                    <i class="fas fa-graduation-cap text-2xl"></i>
+                  </div>
+                }
+                @if (item.duration) {
+                  <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-neutral-950/85 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-white backdrop-blur">
+                    <i class="fas fa-clock text-[8px] text-gold-400"></i>{{ item.duration }}
+                  </span>
+                }
+              </div>
+              <div class="flex flex-1 flex-col p-3.5 sm:p-4">
+                <h3 class="line-clamp-2 font-display text-sm font-bold leading-snug text-neutral-900 transition group-hover:text-neutral-950 dark:text-white">
+                  {{ item.title }}
+                </h3>
+                @if (getSummary(item)) {
+                  <p class="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+                    {{ getSummary(item) }}
+                  </p>
+                } @else {
+                  <div class="flex-1"></div>
+                }
+                <span class="mt-3 inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-neutral-900 dark:text-gold-400">
+                  View Details
+                  <i class="fas fa-arrow-right text-[9px] transition group-hover:translate-x-1"></i>
+                </span>
+              </div>
+            </a>
+          </article>
+        }
+      </div>
+      <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+        <p class="text-xs text-neutral-600 dark:text-neutral-400">
+          Showing
+          <span class="font-semibold text-neutral-800 dark:text-neutral-200"
+            >{{ paginationInfo().startIndex + 1 }}–{{ paginationInfo().endIndex }}</span
+          >
+          of <span class="font-semibold">{{ paginationInfo().totalItems }}</span> short courses
+        </p>
+        <nav class="flex items-center justify-center gap-1.5" aria-label="Short courses pagination">
+          <button
+            type="button"
+            (click)="goToPage(paginationInfo().currentPage - 1)"
+            [disabled]="!paginationInfo().hasPreviousPage"
+            class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-200"
+            aria-label="Previous page"
+          >
+            <i class="fas fa-chevron-left text-xs"></i>
+          </button>
+          @for (page of pageNumbers(); track page) {
+            <button
+              type="button"
+              (click)="goToPage(page)"
+              class="grid h-9 min-w-9 place-items-center rounded-full px-2 text-xs font-bold transition"
+              [class.bg-neutral-900]="paginationInfo().currentPage === page"
+              [class.text-white]="paginationInfo().currentPage === page"
+              [class.dark:bg-gold-500]="paginationInfo().currentPage === page"
+              [class.dark:text-neutral-950]="paginationInfo().currentPage === page"
+              [class.border]="paginationInfo().currentPage !== page"
+              [class.border-stone-200]="paginationInfo().currentPage !== page"
+              [class.text-neutral-700]="paginationInfo().currentPage !== page"
+              [class.dark:border-white/10]="paginationInfo().currentPage !== page"
+              [class.dark:text-neutral-200]="paginationInfo().currentPage !== page"
+              [attr.aria-current]="paginationInfo().currentPage === page ? 'page' : null"
+            >
+              {{ page }}
+            </button>
+          }
+          <button
+            type="button"
+            (click)="goToPage(paginationInfo().currentPage + 1)"
+            [disabled]="!paginationInfo().hasNextPage"
+            class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-200"
+            aria-label="Next page"
+          >
+            <i class="fas fa-chevron-right text-xs"></i>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </section>
+}

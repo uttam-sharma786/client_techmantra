@@ -1,0 +1,348 @@
+<app-modal
+  [isOpen]="isOpen()"
+  [title]="modalTitle()"
+  [subtitle]="modalSubtitle()"
+  icon="fa-paper-plane"
+  [size]="isWorkshopForm() ? 'lg' : 'md'"
+  (closed)="close()"
+>
+  @if (isSuccess()) {
+    <div class="px-5 py-6 text-center sm:px-6">
+      <div class="mx-auto grid h-12 w-12 place-items-center rounded-full bg-emerald-500/10 text-emerald-600 ring-4 ring-emerald-500/10">
+        <i class="fas fa-check text-lg"></i>
+      </div>
+      <h3 class="mt-3 font-display text-base font-bold text-neutral-900 dark:text-white">Thank you!</h3>
+      <p class="mt-1 text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+        {{ successMessage() }}
+      </p>
+      <button type="button" (click)="close()" class="mt-4 inline-flex items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400 sm:text-sm">
+        <i class="fas fa-check text-[10px]"></i> Got it
+      </button>
+    </div>
+  } @else {
+    <form [formGroup]="leadForm" (ngSubmit)="onSubmit()" class="space-y-2.5 px-5 py-4 sm:px-6 sm:py-5">
+      @if (isWorkshopForm()) {
+        <div class="rounded-lg border border-gold-200/80 bg-gold-50/60 px-3 py-2.5 dark:border-gold-500/20 dark:bg-gold-500/5">
+          <p class="text-[10px] font-bold uppercase tracking-wider text-gold-700 dark:text-gold-400">Workshop</p>
+          <p class="mt-0.5 font-display text-sm font-bold text-neutral-900 dark:text-white">{{ courseTitle() }}</p>
+          <dl class="mt-2 grid gap-1 text-[11px] text-neutral-700 dark:text-neutral-300 sm:grid-cols-2">
+            @if (workshopDateRange()) {
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 text-neutral-500 dark:text-neutral-400"><i class="far fa-calendar mr-1"></i>When</dt>
+                <dd class="font-medium">{{ workshopDateRange() }}</dd>
+              </div>
+            }
+            @if (workshopMode()) {
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 text-neutral-500 dark:text-neutral-400"><i class="fas fa-laptop mr-1"></i>Mode</dt>
+                <dd class="font-medium">{{ workshopMode() }}</dd>
+              </div>
+            }
+            @if (workshopVenue()) {
+              <div class="flex gap-1.5 sm:col-span-2">
+                <dt class="shrink-0 text-neutral-500 dark:text-neutral-400"><i class="fas fa-location-dot mr-1"></i>Venue</dt>
+                <dd class="font-medium">{{ workshopVenue() }}</dd>
+              </div>
+            }
+            @if (workshopFee()) {
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 text-neutral-500 dark:text-neutral-400"><i class="fas fa-tag mr-1"></i>Fee</dt>
+                <dd class="font-medium">{{ workshopFee() }}</dd>
+              </div>
+            }
+            @if (workshopTrainer()) {
+              <div class="flex gap-1.5">
+                <dt class="shrink-0 text-neutral-500 dark:text-neutral-400"><i class="fas fa-chalkboard-user mr-1"></i>Trainer</dt>
+                <dd class="font-medium">{{ workshopTrainer() }}</dd>
+              </div>
+            }
+          </dl>
+        </div>
+      }
+
+      <div>
+        <label for="lf-name" [class]="lblCls">
+          Full name <span class="text-red-500">*</span>
+        </label>
+        <input
+          id="lf-name"
+          formControlName="firstName"
+          type="text"
+          autocomplete="name"
+          placeholder="Enter your full name"
+          [class]="inputCls"
+          [class.!border-red-400]="leadForm.get('firstName')?.invalid && leadForm.get('firstName')?.touched"
+        />
+        @if (leadForm.get('firstName')?.invalid && leadForm.get('firstName')?.touched) {
+          <p class="mt-0.5 text-[10px] text-red-500">Name is required (min 2 characters)</p>
+        }
+      </div>
+
+      <div class="grid gap-2.5 sm:grid-cols-2">
+        <div>
+          <label for="lf-email" [class]="lblCls">
+            Email <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="lf-email"
+            formControlName="email"
+            type="email"
+            autocomplete="email"
+            placeholder="you@example.com"
+            [class]="inputCls"
+            [class.!border-red-400]="leadForm.get('email')?.invalid && leadForm.get('email')?.touched"
+          />
+          @if (leadForm.get('email')?.invalid && leadForm.get('email')?.touched) {
+            <p class="mt-0.5 text-[10px] text-red-500">Valid email is required</p>
+          }
+        </div>
+        <div>
+          <label for="lf-phone" [class]="lblCls">
+            Mobile <span class="text-red-500">*</span>
+          </label>
+          <input
+            id="lf-phone"
+            formControlName="phone"
+            type="tel"
+            autocomplete="tel"
+            placeholder="+91-XXXXXXXXXX"
+            [class]="inputCls"
+            [class.!border-red-400]="leadForm.get('phone')?.invalid && leadForm.get('phone')?.touched"
+          />
+          @if (leadForm.get('phone')?.invalid && leadForm.get('phone')?.touched) {
+            <p class="mt-0.5 text-[10px] text-red-500">Valid phone is required</p>
+          }
+        </div>
+      </div>
+
+      @if (isWorkshopForm()) {
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <div>
+            <label for="lf-whatsapp" [class]="lblCls">
+              WhatsApp
+              <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+            </label>
+            <input
+              id="lf-whatsapp"
+              formControlName="whatsapp"
+              type="tel"
+              autocomplete="tel"
+              placeholder="If different from mobile"
+              [class]="inputCls"
+            />
+          </div>
+          <div>
+            <label for="lf-city" [class]="lblCls">
+              City <span class="text-red-500">*</span>
+            </label>
+            <input
+              id="lf-city"
+              formControlName="city"
+              type="text"
+              autocomplete="address-level2"
+              placeholder="Your city"
+              [class]="inputCls"
+              [class.!border-red-400]="leadForm.get('city')?.invalid && leadForm.get('city')?.touched"
+            />
+            @if (leadForm.get('city')?.invalid && leadForm.get('city')?.touched) {
+              <p class="mt-0.5 text-[10px] text-red-500">City is required</p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label for="lf-org" [class]="lblCls">
+            College / company / organization
+            <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+          </label>
+          <input
+            id="lf-org"
+            formControlName="organization"
+            type="text"
+            placeholder="Where you study or work"
+            [class]="inputCls"
+          />
+        </div>
+
+        <div class="grid gap-2.5 sm:grid-cols-2">
+          <div>
+            <label for="lf-occupation" [class]="lblCls">
+              You are a <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="lf-occupation"
+              formControlName="occupation"
+              [class]="selectCls"
+              [class.!border-red-400]="leadForm.get('occupation')?.invalid && leadForm.get('occupation')?.touched"
+            >
+              <option value="" disabled selected class="text-neutral-400 dark:text-neutral-400">Select profile</option>
+              @for (option of occupationOptions; track 'occupation-' + option + '-' + $index) {
+                <option [value]="option" class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">{{ option }}</option>
+              }
+            </select>
+            @if (leadForm.get('occupation')?.invalid && leadForm.get('occupation')?.touched) {
+              <p class="mt-0.5 text-[10px] text-red-500">Please select your profile</p>
+            }
+          </div>
+          <div>
+            <label for="lf-exp" [class]="lblCls">
+              Experience level <span class="text-red-500">*</span>
+            </label>
+            <select
+              id="lf-exp"
+              formControlName="experienceLevel"
+              [class]="selectCls"
+              [class.!border-red-400]="leadForm.get('experienceLevel')?.invalid && leadForm.get('experienceLevel')?.touched"
+            >
+              <option value="" disabled selected class="text-neutral-400 dark:text-neutral-400">Select level</option>
+              @for (option of experienceOptions; track 'experience-' + option + '-' + $index) {
+                <option [value]="option" class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">{{ option }}</option>
+              }
+            </select>
+            @if (leadForm.get('experienceLevel')?.invalid && leadForm.get('experienceLevel')?.touched) {
+              <p class="mt-0.5 text-[10px] text-red-500">Experience level is required</p>
+            }
+          </div>
+        </div>
+
+        <div>
+          <label for="lf-edu-ws" [class]="lblCls">
+            Highest qualification
+            <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+          </label>
+          <select
+            id="lf-edu-ws"
+            formControlName="currentEducation"
+            [class]="selectCls"
+          >
+            <option value="" class="text-neutral-400 dark:text-neutral-400">Select qualification</option>
+            @for (option of educationOptions(); track 'education-optional-' + option + '-' + $index) {
+              <option [value]="option" class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">{{ option }}</option>
+            }
+          </select>
+        </div>
+      } @else if (!isDownloadMode()) {
+        <div class="grid gap-2.5" [class.sm:grid-cols-2]="courseTitle()">
+          @if (isServiceForm()) {
+            <div>
+              <label for="lf-org-svc" [class]="lblCls">
+                Company / organization
+                <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+              </label>
+              <input
+                id="lf-org-svc"
+                formControlName="organization"
+                type="text"
+                autocomplete="organization"
+                placeholder="Your company name"
+                [class]="inputCls"
+              />
+            </div>
+          } @else {
+            <div>
+              <label for="lf-edu" [class]="lblCls">
+                Current education <span class="text-red-500">*</span>
+              </label>
+              <select
+                id="lf-edu"
+                formControlName="currentEducation"
+                [class]="selectCls"
+                [class.!border-red-400]="leadForm.get('currentEducation')?.invalid && leadForm.get('currentEducation')?.touched"
+              >
+                <option value="" disabled selected class="text-neutral-400 dark:text-neutral-400">{{ educationOptions().length ? 'Select your current education' : 'No options available' }}</option>
+                @for (option of educationOptions(); track 'education-required-' + option + '-' + $index) {
+                  <option [value]="option" class="bg-white text-neutral-900 dark:bg-neutral-900 dark:text-white">{{ option }}</option>
+                }
+              </select>
+              @if (leadForm.get('currentEducation')?.invalid && leadForm.get('currentEducation')?.touched) {
+                <p class="mt-0.5 text-[10px] text-red-500">Current education is required</p>
+              }
+            </div>
+          }
+
+          @if (courseTitle()) {
+            <div>
+              <label [class]="lblCls">{{ contextLabel() }}</label>
+              <input type="text" [value]="courseTitle()" readonly [class]="inputCls + ' !bg-stone-50 dark:!bg-white/10'" />
+            </div>
+          }
+        </div>
+      }
+
+      @if (!isDownloadMode()) {
+        <div>
+          <label for="lf-msg" [class]="lblCls">
+            @if (isWorkshopForm()) {
+              Why do you want to join?
+            } @else {
+              Message
+            }
+            <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+          </label>
+          <textarea
+            id="lf-msg"
+            formControlName="message"
+            rows="2"
+            [attr.placeholder]="isWorkshopForm() ? 'Goals, questions, or anything we should know before the workshop…' : 'Any specific questions or requirements...'"
+            [class]="inputCls + ' resize-none'"
+          ></textarea>
+        </div>
+
+        @if (!isServiceForm()) {
+          <div>
+            <label for="lf-coupon" [class]="lblCls">
+              Coupon code
+              <span class="font-normal normal-case tracking-normal text-neutral-400">(optional)</span>
+            </label>
+            <input
+              id="lf-coupon"
+              formControlName="couponCode"
+              type="text"
+              autocomplete="off"
+              maxlength="50"
+              placeholder="e.g., WELCOME10"
+              [class]="inputCls + ' uppercase'"
+            />
+          </div>
+        }
+      }
+
+      @if (errorMessage()) {
+        <div class="rounded-lg border border-red-200 bg-red-50 px-2.5 py-2 text-[11px] text-red-600 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-300">
+          <i class="fas fa-circle-exclamation mr-1.5"></i>{{ errorMessage() }}
+        </div>
+      }
+
+      <button
+        type="submit"
+        [disabled]="isSubmitting() || leadForm.invalid"
+        class="group relative mt-1 inline-flex w-full items-center justify-center gap-2 overflow-hidden rounded-lg bg-neutral-900 px-4 py-2.5 text-xs font-bold text-white shadow-soft transition hover:-translate-y-0.5 hover:bg-neutral-800 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400 sm:text-sm"
+      >
+        <span class="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
+        @if (isSubmitting()) {
+          <i class="fas fa-circle-notch animate-spin text-[11px]"></i> Submitting…
+        } @else {
+          <i class="fas {{ isDownloadMode() ? 'fa-download' : 'fa-paper-plane' }} text-[11px]"></i>
+          {{ submitLabel() }}
+          <i class="fas fa-arrow-right text-[11px] transition group-hover:translate-x-1"></i>
+        }
+      </button>
+
+      <div class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1 pt-0.5 text-[9.5px] font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">
+        @if (isDownloadMode()) {
+          <span class="inline-flex items-center gap-1"><i class="fas fa-shield-halved text-emerald-500"></i> No spam</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-bolt text-gold-500"></i> Instant download</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-file-pdf text-red-400"></i> Free PDF</span>
+        } @else if (isWorkshopForm()) {
+          <span class="inline-flex items-center gap-1"><i class="fas fa-shield-halved text-emerald-500"></i> Secure</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-bolt text-gold-500"></i> Quick confirmation</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-certificate text-emerald-500"></i> Certificate</span>
+        } @else {
+          <span class="inline-flex items-center gap-1"><i class="fas fa-shield-halved text-emerald-500"></i> No spam</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-bolt text-gold-500"></i> Quick reply</span>
+          <span class="inline-flex items-center gap-1"><i class="fas fa-circle-check text-emerald-500"></i> Free demo</span>
+        }
+      </div>
+    </form>
+  }
+</app-modal>

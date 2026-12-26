@@ -1,0 +1,241 @@
+<!-- ── Loading Spinner ── -->
+@if (loading()) {
+  <div class="grid min-h-[65vh] place-items-center bg-stone-50 dark:bg-neutral-950">
+    <div class="flex flex-col items-center gap-3">
+      <div class="h-10 w-10 animate-spin rounded-full border-[3px] border-gold-500/25 border-t-gold-500"></div>
+      <p class="text-xs font-semibold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Loading industry details…</p>
+    </div>
+  </div>
+
+<!-- ── Error State ── -->
+} @else if (error() || !industry()) {
+  <section class="grid min-h-[65vh] place-items-center bg-stone-50 px-4 dark:bg-neutral-950">
+    <div class="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-8 text-center shadow-soft dark:border-white/10 dark:bg-neutral-900">
+      <div class="grid h-14 w-14 place-items-center rounded-2xl bg-amber-500/10 text-amber-500">
+        <i class="fas fa-triangle-exclamation text-xl"></i>
+      </div>
+      <h2 class="text-lg font-bold text-neutral-900 dark:text-white">Industry Collaboration Not Found</h2>
+      <p class="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+        {{ error() || 'The requested industry collaboration model could not be loaded.' }}
+      </p>
+      <a
+        routerLink="/"
+        class="mt-2 inline-flex items-center gap-2 rounded-xl bg-gold-500 px-5 py-2.5 text-xs font-bold text-neutral-950 transition hover:bg-gold-400"
+      >
+        <i class="fas fa-arrow-left text-[10px]"></i>
+        <span>Return to Home</span>
+      </a>
+    </div>
+  </section>
+
+<!-- ── Detail View ── -->
+} @else if (industry(); as item) {
+  <!-- HERO -->
+  <section class="relative isolate overflow-hidden border-b border-stone-200 bg-white dark:border-white/5 dark:bg-neutral-950">
+    <div class="absolute inset-0 -z-30 bg-mesh-light opacity-90 dark:bg-mesh-dark"></div>
+    <div class="absolute inset-0 -z-20 bg-grid-faint bg-grid opacity-35 dark:bg-grid-faint-dark"></div>
+    <div class="pointer-events-none absolute -right-20 top-8 -z-10 h-64 w-64 animate-[shapeMorph_22s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="pointer-events-none absolute -left-24 bottom-0 -z-10 h-72 w-72 animate-[shapeMorph_26s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+
+    <div [class]="ui.section.container + ' py-8 sm:py-10'">
+      <div class="max-w-5xl">
+        <nav class="w-full mb-4 flex flex-wrap items-center justify-start gap-1 text-[11px] text-neutral-500 dark:text-neutral-400" aria-label="Breadcrumb">
+          <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-gold-600 dark:hover:text-gold-300"><i class="fas fa-house text-[10px]"></i>Home</a>
+          <i class="fas fa-chevron-right text-[8px] text-neutral-400"></i>
+          <a routerLink="/" fragment="industry" class="transition hover:text-gold-600 dark:hover:text-gold-300">Industry Collaboration</a>
+          <i class="fas fa-chevron-right text-[8px] text-neutral-400"></i>
+          <span class="font-semibold text-neutral-700 break-words dark:text-neutral-200">{{ item.title }}</span>
+        </nav>
+
+        <span [class]="ui.pill.base + ' inline-flex'">
+          <i class="fas fa-handshake text-[10px]"></i>{{ item.subtitle || 'Industry Collaboration' }}
+        </span>
+
+        <h1 class="mt-3 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+          <span class="bg-gradient-brand bg-clip-text text-transparent">{{ item.title }}</span>
+        </h1>
+
+        @if (item.shortDesc || item.desc) {
+          <p class="mt-3 max-w-5xl text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-sm">
+            {{ item.shortDesc || item.desc }}
+          </p>
+        }
+
+        <!-- Meta chips -->
+        <div class="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-[13px] text-neutral-600 dark:text-neutral-300">
+          <span><i class="fas fa-bullseye mr-1.5 text-gold-600"></i>{{ item.title }}</span>
+          <span><i class="fas fa-network-wired mr-1.5 text-gold-600"></i>Corporate &amp; Academic</span>
+          <span><i class="fas fa-layer-group mr-1.5 text-gold-600"></i>Industry</span>
+          <span class="font-semibold text-gold-700 dark:text-gold-300"><i class="fas fa-award mr-1.5 text-gold-600"></i>Industry Recognized</span>
+        </div>
+
+        <div class="mt-5 flex flex-wrap items-center gap-2">
+          <button type="button" (click)="openLeadForm('Partner With Us')" [class]="ui.btn.primary">
+            <i class="fas fa-paper-plane text-xs"></i>Partner With Us
+          </button>
+          <a routerLink="/contact" [class]="ui.btn.secondary">
+            <i class="fas fa-envelope text-xs"></i>Contact Team
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN BODY -->
+  <section class="bg-stone-50 dark:bg-neutral-950">
+    <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+      <div class="grid gap-5 lg:grid-cols-12 lg:gap-6">
+
+        <!-- Left: Main Article Content -->
+        <article class="min-w-0 lg:col-span-8">
+          <!-- Featured Image -->
+          @if (getItemImage(item)) {
+            <div class="relative aspect-[21/9] w-full overflow-hidden rounded-xl border border-stone-200 bg-neutral-900 shadow-sm dark:border-white/10">
+              <img
+                [src]="getItemImage(item)"
+                [alt]="item.title"
+                class="h-full w-full object-cover object-center"
+                (error)="api.handleImageError($event, item.title)"
+              />
+              <div class="absolute inset-0 bg-linear-to-t from-neutral-950/60 via-transparent to-transparent"></div>
+              <div class="absolute bottom-3 left-3 z-10">
+                <span class="rounded-lg bg-neutral-950/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
+                  <i class="fas fa-building text-gold-400 mr-1.5"></i>{{ item.title }}
+                </span>
+              </div>
+            </div>
+          }
+
+          <!-- Dynamic Rich Content / Body -->
+          <div class="mt-5 rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-neutral-900 sm:p-6">
+            <h2 class="font-display text-lg font-bold tracking-tight text-neutral-900 dark:text-white sm:text-xl">
+              About This Partnership Domain
+            </h2>
+
+            @if (item.content) {
+              <div
+                class="prose prose-stone dark:prose-invert mt-4 max-w-none text-sm leading-relaxed text-neutral-700 dark:text-neutral-200 [&_a]:text-gold-600 [&_a]:underline dark:[&_a]:text-gold-400 [&_h3]:font-display [&_h3]:text-lg [&_h3]:font-bold dark:[&_h1]:text-white dark:[&_h2]:text-white dark:[&_h3]:text-white dark:[&_h4]:text-white dark:[&_strong]:text-white dark:[&_b]:text-white [&_p]:my-3 dark:[&_p]:text-neutral-200 dark:[&_li]:text-neutral-200 dark:[&_span]:text-inherit"
+                [innerHTML]="richContent()"
+              ></div>
+            } @else {
+              <p class="mt-3 text-sm leading-relaxed text-neutral-600 dark:text-neutral-200">
+                {{ item.desc || item.shortDesc || 'Our industry collaboration framework connects academic excellence with direct commercial applications, providing students and partner enterprises with state-of-the-art technological capabilities, customized workforce pipelines, and joint innovation initiatives.' }}
+              </p>
+            }
+
+            <!-- Key Features / Highlights if present in PageItem -->
+            @let highlightsList = (item.features && item.features.length) ? item.features : (item.highlights && item.highlights.length ? item.highlights : []);
+            @if (highlightsList.length > 0) {
+              <div class="mt-5 border-t border-stone-100 pt-4 dark:border-white/10">
+                <h3 class="font-display text-sm font-bold text-neutral-900 dark:text-white">
+                  Program Highlights &amp; Deliverables
+                </h3>
+                <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+                  @for (f of highlightsList; track f + '-' + $index) {
+                    <li class="flex items-start gap-2.5 rounded-lg border border-stone-200/70 bg-stone-50/80 p-2.5 dark:border-white/10 dark:bg-neutral-800/60">
+                      <span class="grid h-5 w-5 flex-none place-items-center rounded-full bg-gold-500/20 text-gold-600 dark:text-gold-400">
+                        <i class="fas fa-check text-[10px]"></i>
+                      </span>
+                      <span class="text-xs font-medium leading-snug text-neutral-800 dark:text-neutral-200">{{ f }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+
+            <!-- Bottom Action Box -->
+            <div class="mt-5 rounded-lg border border-gold-500/20 bg-linear-to-r from-gold-500/10 via-brand-500/5 to-transparent p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 dark:from-gold-500/15 dark:via-white/[0.02] dark:to-transparent">
+              <div>
+                <h4 class="text-sm font-bold text-neutral-900 dark:text-white">Ready to initiate a collaboration?</h4>
+                <p class="text-xs text-neutral-600 dark:text-neutral-300">Our partnership coordinators will help structure a customized model for your organization.</p>
+              </div>
+              <button
+                type="button"
+                (click)="openLeadForm('Inquire Now')"
+                class="shrink-0 rounded-lg bg-neutral-950 px-3.5 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400"
+              >
+                Inquire Now
+              </button>
+            </div>
+          </div>
+        </article>
+
+        <!-- Right Sidebar -->
+        <aside class="min-w-0 space-y-4 lg:col-span-4">
+          <!-- Overview Card -->
+          <div class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-neutral-900">
+            <h3 class="font-display text-sm font-bold uppercase tracking-wider text-neutral-900 dark:text-white">
+              Partnership Summary
+            </h3>
+
+            <div class="mt-3 text-[13px]">
+              <div class="flex items-center justify-between gap-3 border-b border-stone-100 py-2 dark:border-white/5">
+                <span class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400"><i class="fas fa-bullseye text-gold-500 text-[11px]"></i>Focus Area</span>
+                <span class="text-right font-semibold text-neutral-800 dark:text-neutral-200">{{ item.title }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-b border-stone-100 py-2 dark:border-white/5">
+                <span class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400"><i class="fas fa-layer-group text-gold-500 text-[11px]"></i>Category</span>
+                <span class="text-right font-semibold text-neutral-800 dark:text-neutral-200">Industry</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-b border-stone-100 py-2 dark:border-white/5">
+                <span class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400"><i class="fas fa-network-wired text-gold-500 text-[11px]"></i>Engagement Mode</span>
+                <span class="text-right font-semibold text-neutral-800 dark:text-neutral-200">Corporate &amp; Academic</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-2">
+                <span class="flex items-center gap-2 text-neutral-500 dark:text-neutral-400"><i class="fas fa-award text-gold-500 text-[11px]"></i>Certification</span>
+                <span class="text-right font-semibold text-gold-600 dark:text-gold-400">Industry Recognized</span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              (click)="openLeadForm('Get In Touch')"
+              [class]="ui.btn.primary + ' mt-4 w-full justify-center'"
+            >
+              <i class="fas fa-paper-plane text-xs"></i>Get In Touch
+            </button>
+          </div>
+
+          <!-- Other Industry Collaborations List -->
+          @if (relatedIndustries().length > 0) {
+            <div class="rounded-xl border border-stone-200 bg-white p-5 shadow-sm dark:border-white/10 dark:bg-neutral-900">
+              <h3 class="font-display text-sm font-bold uppercase tracking-wider text-neutral-900 dark:text-white">
+                <i class="fas fa-handshake mr-1.5 text-gold-500"></i>Other Collaborations
+              </h3>
+
+              <ul class="mt-3 divide-y divide-stone-100 dark:divide-white/5">
+                @for (rel of relatedIndustries(); track rel._id || $index) {
+                  <li>
+                    <a
+                      [routerLink]="['/industry', getItemSlug(rel)]"
+                      class="group flex items-center gap-3 rounded-lg px-1 py-2 transition hover:px-2"
+                    >
+                      <span class="grid h-8 w-8 flex-none place-items-center rounded-lg border border-stone-200 bg-stone-50 text-gold-600 transition group-hover:border-gold-500/40 group-hover:bg-gold-500/10 dark:border-white/10 dark:bg-white/5">
+                        <i class="fas fa-industry text-xs"></i>
+                      </span>
+                      <span class="min-w-0 flex-1">
+                        <span class="block truncate text-[13px] font-semibold text-neutral-800 transition group-hover:text-gold-600 dark:text-neutral-200 dark:group-hover:text-gold-400">{{ rel.title }}</span>
+                        <span class="block truncate text-[11px] text-neutral-500 dark:text-neutral-400">{{ rel.subtitle || 'Explore collaboration' }}</span>
+                      </span>
+                      <i class="fas fa-arrow-right flex-none text-[10px] text-neutral-300 transition group-hover:translate-x-0.5 group-hover:text-gold-500"></i>
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+          }
+        </aside>
+      </div>
+    </div>
+  </section>
+}
+
+<!-- Lead Form Modal -->
+<app-lead-form
+  [courseTitle]="selectedTitle() || industry()?.title || 'Industry Collaboration'"
+  [courseSlug]="industry()?.slug || ''"
+  context="enquiry"
+  [isOpen]="showLeadForm()"
+  (closed)="showLeadForm.set(false)"
+  source="industry-detail"
+/>

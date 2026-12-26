@@ -1,0 +1,227 @@
+<!-- HERO · Shared HeroBannerComponent — fetches from 'banner' category, shows course carousel + rotating logo strip -->
+<app-hero-banner
+  categorySlug="banner"
+  align="center"
+  ctaSecondaryRoute="/courses"
+  [showCourseCarousel]="true"
+  [showLogoMarquee]="true"
+  [marqueeItems]="logoMarqueeItems()"
+  (ctaClick)="openLeadForm()"
+/>
+
+<div class="relative isolate bg-stone-50 dark:bg-neutral-950" data-home-scroll-stack>
+
+  <app-collaboration-models-section sectionClass="home-reveal relative z-10 scroll-mt-[5.5rem]" />
+
+  <!-- ============================================================
+     WHY CHOOSE US Â· Migrated from About page
+============================================================ -->
+  <app-feature-cards-section
+    [sectionClass]="'relative pb-8 pt-16 sm:pb-10 sm:pt-20 ' + ui.section.surface + ' home-reveal z-10 scroll-mt-[5.5rem]'"
+    [categorySlug]="categorySlugs.WHY_US"
+    [columns]="3"
+  />
+
+
+
+  <!-- ============================================================
+     MISSION Â· VISION Â· VALUES Â· Migrated from About page
+============================================================ -->
+  <app-feature-cards-section
+    [sectionClass]="ui.section.compact + ' ' + ui.section.surface + ' home-reveal relative z-10 scroll-mt-[5.5rem]'"
+    [categorySlug]="categorySlugs.FOUNDATION"
+    [columns]="3"
+  />
+
+
+
+  <!-- ============================================================
+     CORE VALUES Â· Migrated from About page
+============================================================ -->
+  <app-feature-cards-section
+    [sectionClass]="ui.section.base + ' ' + ui.section.surface + ' home-reveal relative z-10 scroll-mt-[5.5rem]'"
+    [categorySlug]="categorySlugs.CORE_VALUES"
+    [columns]="4"
+    headerSize="md"
+  />
+
+  <!-- ============================================================
+     TESTIMONIALS Â· Premium quote
+============================================================ -->
+  @if (testimonials().length) {
+  <section
+    [class]="ui.section.base + ' ' + ui.section.surface + ' overflow-hidden home-reveal relative z-10 scroll-mt-[5.5rem]'">
+    <div
+      class="pointer-events-none absolute -right-20 top-10 h-56 w-56 animate-[shapeMorph_18s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5">
+    </div>
+    <div [class]="ui.section.container">
+      <app-section-header eyebrow="Voices of impact" title="What our learners say" align="center" />
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        @for (t of visibleTestimonialsPreview(); track t.id; let ti = $index) {
+        <article
+          class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-stone-200 bg-stone-50/50 p-4 transition-all duration-300 hover:-translate-y-1 hover:border-neutral-400 hover:shadow-[0_12px_32px_-14px_rgba(9,9,11,0.22)] dark:border-white/10 dark:bg-neutral-900"
+          [style.animation-delay]="staggerDelay(ti)">
+          <span
+            class="absolute inset-x-0 top-0 h-0.5 origin-left scale-x-0 bg-neutral-900 transition-transform duration-300 group-hover:scale-x-100 dark:bg-white"></span>
+          <i class="fas fa-quote-left absolute right-2.5 top-2.5 text-xl text-neutral-900/10 dark:text-white/10"></i>
+          <div class="flex items-center gap-0.5 text-neutral-900 dark:text-white">
+            @for (s of testimonialStars; track 'testimonial-star-' + s) {
+            <i class="fas fa-star text-[10px]" [class.opacity-30]="s > (t.rating || 5)"></i>
+            }
+          </div>
+          <p class="mt-1.5 line-clamp-3 flex-1 text-[12.5px] leading-relaxed text-neutral-700 dark:text-neutral-200">"{{
+            t.content }}"</p>
+          <div class="mt-2.5 flex items-center gap-2 border-t border-stone-100 pt-2.5 dark:border-white/5">
+            @if (t.image) {
+            <img [src]="api.getImageUrl(t.image)" [alt]="t.name" width="32" height="32"
+              class="h-8 w-8 flex-none rounded-full object-cover ring-2 ring-neutral-300 dark:ring-white/20"
+              (error)="api.handleImageError($event, t.name)" />
+            } @else {
+            <span
+              class="grid h-8 w-8 flex-none place-items-center rounded-full bg-neutral-900 text-[11px] font-bold text-white dark:bg-neutral-100 dark:text-neutral-900">{{
+              t.name.charAt(0) }}</span>
+            }
+            <div class="min-w-0 flex-1">
+              <p class="truncate font-display text-[12.5px] font-bold leading-tight text-neutral-900 dark:text-white">{{
+                t.name }}</p>
+              <p class="truncate text-[10.5px] text-neutral-500 dark:text-neutral-400">{{ t.designation }}</p>
+            </div>
+          </div>
+        </article>
+        }
+      </div>
+      @if (testimonials().length > 3) {
+      <div class="mt-4 flex items-center justify-center gap-2">
+        <button (click)="prevTestimonial()" [class]="ui.btn.iconCircle" aria-label="Previous testimonial"><i
+            class="fas fa-chevron-left text-xs"></i></button>
+        <div class="flex items-center gap-1.5">
+          @for (tt of testimonials(); track tt.id; let ti = $index) {
+          <button (click)="goToTestimonial(ti)" class="h-1.5 rounded-full transition-all"
+            [class.w-5]="ti === currentTestimonialIndex()" [class.w-1.5]="ti !== currentTestimonialIndex()"
+            [class.bg-gold-500]="ti === currentTestimonialIndex()"
+            [class.bg-stone-300]="ti !== currentTestimonialIndex()"
+            [class.dark:bg-white/15]="ti !== currentTestimonialIndex()"
+            [attr.aria-label]="'Go to testimonial ' + (ti + 1)"></button>
+          }
+        </div>
+        <button (click)="nextTestimonial()" [class]="ui.btn.iconCircle" aria-label="Next testimonial"><i
+            class="fas fa-chevron-right text-xs"></i></button>
+      </div>
+      }
+    </div>
+  </section>
+  }
+
+
+
+  <!-- ============================================================
+     FAQs Â· Accordion preview
+============================================================ -->
+  @if (faqs().length) {
+  <section
+    [class]="ui.section.base + ' ' + ui.section.muted + ' overflow-hidden home-reveal relative z-10 scroll-mt-[5.5rem]'">
+    <div [class]="ui.section.container">
+      <app-section-header eyebrow="Common questions" title="Frequently asked questions"
+        description="Quick answers on courses, fees, batches, and placements." align="center" size="sm" />
+      <div class="mx-auto mt-6 max-w-3xl space-y-2">
+        @for (faq of faqs(); track faq._id || faq.question) {
+        <article
+          class="overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:border-neutral-400 dark:border-white/10 dark:bg-neutral-900"
+          [class.border-neutral-900]="openFaqId() === faq._id"
+          [class.shadow-[0_8px_24px_-12px_rgba(9,9,11,0.18)]]="openFaqId() === faq._id"
+          [class.dark:border-white]="openFaqId() === faq._id">
+          <button type="button" (click)="toggleFaq(faq._id)"
+            class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-stone-50 dark:hover:bg-white/5"
+            [attr.aria-expanded]="openFaqId() === faq._id">
+            <span class="flex min-w-0 items-center gap-2.5">
+              <span
+                class="grid h-7 w-7 flex-none place-items-center rounded-lg bg-neutral-500/10 text-neutral-800 transition dark:text-neutral-200"
+                [class.bg-neutral-900]="openFaqId() === faq._id" [class.text-white]="openFaqId() === faq._id"
+                [class.dark:bg-neutral-100]="openFaqId() === faq._id"
+                [class.dark:text-neutral-900]="openFaqId() === faq._id">
+                <i class="fas fa-circle-question text-[11px]"></i>
+              </span>
+              <span class="text-[13px] font-bold text-neutral-900 dark:text-white">{{ faq.question }}</span>
+            </span>
+            <i class="fas fa-chevron-down flex-none text-[10px] text-neutral-400 transition"
+              [class.rotate-180]="openFaqId() === faq._id" [class.text-neutral-900]="openFaqId() === faq._id"></i>
+          </button>
+          @if (openFaqId() === faq._id) {
+          <div class="border-t border-stone-100 px-4 py-3 dark:border-white/10">
+            <div
+              class="prose prose-sm max-w-none pl-9 prose-p:my-1.5 prose-p:text-[13px] prose-p:leading-relaxed prose-p:text-neutral-600 prose-a:font-semibold prose-a:text-neutral-800 prose-a:no-underline hover:prose-a:text-neutral-950 prose-strong:text-neutral-900 prose-ul:my-1.5 prose-ol:my-1.5 prose-li:my-0.5 prose-li:text-[13px] prose-li:marker:text-neutral-400 dark:prose-invert dark:prose-p:text-neutral-300 dark:prose-strong:text-white dark:prose-a:text-white"
+              [innerHTML]="faq.answer"></div>
+          </div>
+          }
+        </article>
+        }
+      </div>
+      <div class="mt-5 flex justify-center">
+        <a routerLink="/faq"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400">
+          <i class="fas fa-circle-question text-xs"></i>
+          View all FAQs
+          <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+  }
+
+
+  <!-- ============================================================
+     LEADERSHIP Â· Migrated from About page
+============================================================ -->
+  <app-leadership-section
+    [sectionClass]="ui.section.base + ' ' + ui.section.surface + ' overflow-hidden home-reveal relative z-10 scroll-mt-[5.5rem]'"
+  />
+
+  <!-- Still have doubts Â· WhatsApp -->
+
+  <section
+    [class]="ui.section.compact + ' home-reveal relative z-10 scroll-mt-[5.5rem] border-t border-stone-200 dark:border-white/5'">
+    <div [class]="ui.section.container + ' text-center'">
+      <h2 [class]="ui.text.titleSm">Still have some doubts?</h2>
+      <p [class]="ui.text.subtitle + ' mx-auto max-w-lg'">
+        Chat with our counsellors on WhatsApp for courses, fees, and career guidance.
+      </p>
+      @if (branding.whatsappHref(); as wa) {
+      <div class="mt-4 flex justify-center">
+        <a [href]="wa" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400">
+          <i class="fab fa-whatsapp text-sm"></i>
+          Chat on WhatsApp
+          <i class="fas fa-arrow-right text-xs"></i>
+        </a>
+      </div>
+      }
+    </div>
+  </section>
+</div>
+
+<!-- Scroll journey rail: dots light up with section in view; click to jump -->
+@if (journeyStepCount() > 0) {
+<nav
+  class="pointer-events-auto fixed right-3 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-center lg:right-[5.75rem] lg:flex"
+  aria-label="Sections on this page">
+  @for (s of journeyIndices(); track 'journey-step-' + s) {
+  @if (s > 0) {
+  <span
+    class="block h-3.5 w-0.5 rounded-full bg-linear-to-b from-neutral-900/20 to-neutral-900/55 dark:from-white/25 dark:to-white/55"
+    aria-hidden="true"></span>
+  }
+  <button type="button"
+    class="h-[11px] w-[11px] flex-none rounded-full border-2 border-neutral-900/45 bg-white transition duration-300 hover:scale-110 hover:border-neutral-900 dark:border-white/45 dark:bg-neutral-950 dark:hover:border-white"
+    [class.scale-[1.45]]="activeJourneyStep() === s" [class.border-neutral-900]="activeJourneyStep() === s"
+    [class.shadow-[0_0_0_5px_rgba(9,9,11,0.18),0_0_24px_rgba(9,9,11,0.22)]]="activeJourneyStep() === s"
+    [class.dark:border-white]="activeJourneyStep() === s"
+    [class.dark:shadow-[0_0_0_5px_rgba(255,255,255,0.15),0_0_22px_rgba(255,255,255,0.25)]]="activeJourneyStep() === s"
+    (click)="scrollToJourneyStep(s)" [attr.aria-label]="'Scroll to section ' + (s + 1)"
+    [attr.aria-current]="activeJourneyStep() === s ? 'true' : null"></button>
+  }
+</nav>
+}
+
+<!-- Lead form modal -->
+<app-lead-form [isOpen]="showLeadForm()" [courseTitle]="selectedCourseTitle()" [courseSlug]="selectedCourseSlug()"
+  source="home" (closed)="showLeadForm.set(false)" />

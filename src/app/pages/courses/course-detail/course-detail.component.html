@@ -1,0 +1,639 @@
+<!-- ============================================================
+     LOADING
+============================================================ -->
+@if (loading()) {
+<section class="grid min-h-[60vh] place-items-center bg-white dark:bg-neutral-950">
+  <div class="text-center">
+    <div class="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-gold-500/30 border-t-gold-500"></div>
+    <p class="mt-4 text-sm font-semibold text-neutral-600 dark:text-neutral-300">Loading course details…</p>
+  </div>
+</section>
+}
+
+<!-- ============================================================
+     ERROR
+============================================================ -->
+@if (!loading() && error()) {
+<section class="grid min-h-[60vh] place-items-center bg-white px-4 dark:bg-neutral-950">
+  <div class="max-w-md text-center">
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-red-500/10 text-red-600">
+      <i class="fas fa-triangle-exclamation text-2xl"></i>
+    </div>
+    <h2 class="mt-4 font-display text-2xl font-bold text-neutral-900 dark:text-white">Unable to load course</h2>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">{{ error() }}</p>
+    <div class="mt-6 flex flex-wrap justify-center gap-3">
+      <a routerLink="/courses" [class]="ui.btn.primary">Browse all courses</a>
+      <button type="button" (click)="retryLoadCourse()" [class]="ui.btn.secondary">Try again</button>
+    </div>
+  </div>
+</section>
+}
+
+<!-- ============================================================
+     COURSE CONTENT
+============================================================ -->
+@if (!loading() && !error() && course(); as c) {
+
+<!-- HERO SECTION WITH COURSE BACKGROUND IMAGE & CENTER ALIGNED TEXT (Tight & Clean) -->
+<section
+  class="relative isolate overflow-hidden border-b border-stone-200 bg-neutral-950 text-white dark:border-white/10 py-8 sm:py-10 lg:py-12">
+  <!-- Course Background Image with Cinematic Dark Gradient Overlays -->
+  @if (c.image) {
+  <div class="absolute inset-0 -z-30 overflow-hidden">
+    <img [src]="api.getImageUrl(c.image)" [alt]="c.title"
+      class="h-full w-full object-cover object-center filter brightness-[0.65] scale-105"
+      (error)="api.handleImageError($event, c.title)" />
+    <!-- Clean dark gradient overlays for crystal-clear text readability without color tint -->
+    <div class="absolute inset-0 bg-linear-to-b from-neutral-950/75 via-neutral-950/50 to-neutral-950/80"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(10,10,10,0.75)_100%)]">
+    </div>
+  </div>
+  } @else {
+  <div class="absolute inset-0 -z-30 bg-neutral-950"></div>
+  }
+
+  <!-- Breadcrumb — flush with the page's standard container edge -->
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav class="mb-3 flex flex-wrap items-center justify-start gap-1.5 text-xs text-white/60" aria-label="Breadcrumb">
+      <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-gold-400">
+        <i class="fas fa-house text-[10px]"></i> Home
+      </a>
+      <i class="fas fa-chevron-right text-[8px] text-white/30"></i>
+      <a routerLink="/courses" class="transition hover:text-gold-400">Courses</a>
+      <i class="fas fa-chevron-right text-[8px] text-white/30"></i>
+      <span class="font-medium text-white/90 truncate max-w-xs sm:max-w-md">{{ c.title }}</span>
+    </nav>
+  </div>
+
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+    <!-- Category / Stream Tag -->
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full border border-gold-500/40 bg-gold-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-300 backdrop-blur-md">
+      <i class="fas fa-bookmark text-[10px]"></i>{{ getStreamName() || 'Course' }}
+    </span>
+
+    <!-- Title -->
+    <h1
+      class="mt-3 font-display text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl leading-tight max-w-4xl">
+      {{ c.title }}
+    </h1>
+
+    <!-- Subtitle -->
+    @if (c.subtitle || c.shortDesc) {
+    <p class="mt-2 max-w-3xl text-xs sm:text-sm font-medium text-neutral-200 leading-relaxed">{{ c.subtitle ||
+      c.shortDesc }}</p>
+    }
+
+    <!-- Meta chips -->
+    <ul class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs font-semibold">
+      @if (c.duration) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 backdrop-blur-sm text-white/90">
+        <i class="far fa-clock text-gold-400"></i>{{ c.duration }}
+      </li>
+      }
+      @if (c.level) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 backdrop-blur-sm text-white/90">
+        <i class="fas fa-bolt text-gold-400"></i>{{ c.level }}
+      </li>
+      }
+      @if (c.mode?.length) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 backdrop-blur-sm text-white/90">
+        <i class="fas fa-laptop-code text-gold-400"></i>{{ c.mode!.join(' / ') }}
+      </li>
+      }
+      @if (c.price) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/15 px-2.5 py-1 backdrop-blur-sm text-gold-300 font-bold">
+        <i class="fas fa-tag text-gold-400"></i>{{ c.price }}
+      </li>
+      }
+    </ul>
+
+    <!-- Highlight bullets -->
+    @if (c.highlights?.length) {
+    <ul class="mt-3.5 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+      @for (h of c.highlights!.slice(0, 4); track $index) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] text-neutral-200 backdrop-blur-sm">
+        <i class="fas fa-circle-check text-emerald-400 text-[10px]"></i>{{ h }}
+      </li>
+      }
+    </ul>
+    }
+
+    <!-- CTA stack -->
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+      <button type="button" (click)="openLeadForm()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 py-2.5 text-xs sm:text-sm font-bold text-neutral-950 shadow-brand transition hover:-translate-y-0.5 hover:bg-gold-400 hover:shadow-brand-lg">
+        <i class="fas fa-paper-plane text-xs"></i> Apply Now
+        <i class="fas fa-arrow-right text-xs"></i>
+      </button>
+
+      @if (course()?.brochure) {
+      <a [href]="api.getImageUrl(course()!.brochure!)" target="_blank" rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">
+        <i class="fas fa-file-pdf text-gold-400 text-xs"></i> Brochure
+      </a>
+      }
+
+      <a routerLink="/contact"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">
+        <i class="fas fa-comments text-gold-400 text-xs"></i> Free Demo
+      </a>
+
+      @if (branding.primaryPhone(); as phone) {
+      <a [href]="branding.telHref()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">
+        <i class="fas fa-phone-volume text-gold-400 text-xs"></i> {{ phone }}
+      </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- TAB STRIP -->
+<div class="border-b border-stone-200 bg-white dark:border-white/5 dark:bg-neutral-950">
+  <nav class="mx-auto flex max-w-7xl gap-1 overflow-x-auto px-4 sm:px-6 lg:px-8" aria-label="Course sections">
+    @for (tab of [
+    { id: 'overview', label: 'Overview', icon: 'fa-circle-info' },
+    { id: 'curriculum', label: 'Curriculum', icon: 'fa-book-open' },
+    { id: 'career', label: 'Career', icon: 'fa-briefcase' },
+    { id: 'tools', label: 'Tools', icon: 'fa-screwdriver-wrench' },
+    { id: 'related', label: 'Related', icon: 'fa-grip' }
+    ]; track tab.id) {
+    <button type="button" (click)="setTab(tab.id)"
+      class="inline-flex flex-none items-center gap-2 border-b-2 px-3.5 py-3 text-[12px] font-bold uppercase tracking-wider transition"
+      [class.border-neutral-900]="activeTab() === tab.id" [class.text-neutral-900]="activeTab() === tab.id"
+      [class.dark:border-gold-400]="activeTab() === tab.id" [class.dark:text-gold-300]="activeTab() === tab.id"
+      [class.border-transparent]="activeTab() !== tab.id" [class.text-neutral-500]="activeTab() !== tab.id"
+      [class.hover:text-neutral-900]="activeTab() !== tab.id" [class.dark:text-neutral-400]="activeTab() !== tab.id"
+      [class.dark:hover:text-white]="activeTab() !== tab.id">
+      <i class="fas {{ tab.icon }} text-[10px]"></i>{{ tab.label }}
+    </button>
+    }
+  </nav>
+</div>
+
+<!-- MAIN CONTENT GRID -->
+<section class="bg-stone-50 py-8 dark:bg-neutral-900 sm:py-10">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="grid gap-5 lg:grid-cols-3 lg:gap-6">
+
+      <div class="space-y-5 lg:col-span-2">
+
+        <!-- OVERVIEW -->
+        @if (activeTab() === 'overview' && (c.desc || c.content)) {
+        <article id="cd-overview"
+          class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft sm:p-5 dark:border-white/10 dark:bg-neutral-950">
+          <app-section-header eyebrow="Overview" title="About this course" align="left" size="sm" />
+          <div class="prose prose-neutral mt-3 max-w-none text-[13px] leading-relaxed dark:prose-invert"
+            [innerHTML]="courseContent()"></div>
+        </article>
+        }
+
+        <!-- CURRICULUM -->
+        @if (activeTab() === 'curriculum' && getCurriculum().length) {
+        <article id="cd-curriculum"
+          class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft sm:p-5 dark:border-white/10 dark:bg-neutral-950">
+          <div class="flex items-start justify-between gap-3">
+            <app-section-header eyebrow="What you'll learn" title="Course Curriculum"
+              description="A structured learning path designed by industry experts." align="left" size="sm" />
+            <button type="button" (click)="openDownloadCurriculumForm()"
+              class="flex-none inline-flex items-center gap-1.5 rounded-lg bg-gold-500 px-3 py-2 text-[11px] font-bold text-neutral-950 transition hover:-translate-y-0.5 hover:bg-gold-400 sm:text-xs">
+              <i class="fas fa-download text-[10px]"></i>Download
+            </button>
+          </div>
+          <div class="mt-3 space-y-2">
+            @for (module of getCurriculum(); track $index; let mi = $index) {
+            <div class="overflow-hidden rounded-xl border border-stone-200 transition dark:border-white/10">
+              <button type="button" (click)="toggleModule(mi)"
+                class="flex w-full items-center justify-between gap-3 bg-stone-50 px-3 py-2.5 text-left transition hover:bg-stone-100 dark:bg-white/5 dark:hover:bg-white/10">
+                <span class="flex items-center gap-2.5">
+                  <span
+                    class="grid h-8 w-8 flex-none place-items-center rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-300">
+                    <span class="font-display text-xs font-extrabold">{{ mi + 1 }}</span>
+                  </span>
+                  <span class="font-display text-[13px] font-bold text-neutral-900 dark:text-white">{{ module.title
+                    }}</span>
+                </span>
+                <span
+                  class="flex items-center gap-2.5 text-[10px] font-semibold text-neutral-500 dark:text-neutral-400">
+                  @if (module.duration) {
+                  <span>{{ module.duration }}</span>
+                  }
+                  @if (module.topics.length) { <span>{{ module.topics.length }} topics</span> }
+                  <i class="fas fa-chevron-down text-[10px] transition-transform"
+                    [class.rotate-180]="openModules().includes(mi)"></i>
+                </span>
+              </button>
+              @if (openModules().includes(mi) && (module.summary || module.topics.length)) {
+              <div class="space-y-2 border-t border-stone-100 px-4 py-3 dark:border-white/10">
+                @if (module.summary) {
+                <p class="text-[12.5px] leading-relaxed text-neutral-600 dark:text-neutral-300">{{ module.summary }}</p>
+                }
+                @if (module.topics.length) {
+                <ul class="space-y-1.5">
+                  @for (topic of module.topics; track topic + '-' + $index) {
+                  <li class="flex items-start gap-2 text-[13px] text-neutral-700 dark:text-neutral-200">
+                    <i class="fas fa-circle-check mt-0.5 text-[11px] text-emerald-500"></i>{{ topic }}
+                  </li>
+                  }
+                </ul>
+                }
+              </div>
+              }
+            </div>
+            }
+          </div>
+        </article>
+        }
+
+        <!-- CAREER -->
+        @if (activeTab() === 'career' && getCareerPaths().length) {
+        <article id="cd-career"
+          class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft sm:p-5 dark:border-white/10 dark:bg-neutral-950">
+          <app-section-header eyebrow="Career outcomes" title="Where this course can take you" align="left" size="sm" />
+          <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+            @for (career of getCareerPaths(); track $index; let i = $index) {
+            <div
+              class="group flex items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-3 transition hover:-translate-y-0.5 hover:border-gold-500/60 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-neutral-900">
+              <span
+                class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-gradient-brand text-white shadow-soft ring-1 ring-gold-500/20">
+                <i class="fas fa-briefcase text-xs"></i>
+              </span>
+              <div class="min-w-0">
+                <p class="text-[9.5px] font-bold uppercase tracking-widest text-gold-700 dark:text-gold-400">Path 0{{ i
+                  + 1 }}</p>
+                <p class="text-[13px] font-bold text-neutral-900 dark:text-white">{{ career }}</p>
+              </div>
+            </div>
+            }
+          </div>
+          <!-- Career support pillars -->
+          <div class="mt-3 grid gap-2.5 sm:grid-cols-3">
+            @for (pillar of getCareerSupportPillars(); track pillar.title + '-' + $index) {
+            <div class="rounded-xl border border-stone-200 bg-white p-3 dark:border-white/10 dark:bg-neutral-900">
+              <span
+                class="grid h-8 w-8 place-items-center rounded-lg bg-gold-500/10 text-gold-600 ring-1 ring-gold-500/15 dark:text-gold-300">
+                <i class="fas {{ pillar.icon }} text-[11px]"></i>
+              </span>
+              <p class="mt-2 text-[13px] font-bold text-neutral-900 dark:text-white">{{ pillar.title }}</p>
+              @if (pillar.desc) {
+              <p class="mt-0.5 text-[11.5px] leading-snug text-neutral-600 dark:text-neutral-300">{{ pillar.desc }}</p>
+              }
+            </div>
+            }
+          </div>
+        </article>
+        }
+
+        <!-- TOOLS -->
+        @if (activeTab() === 'tools' && getTools().length) {
+        <article id="cd-tools"
+          class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft sm:p-5 dark:border-white/10 dark:bg-neutral-950">
+          <app-section-header eyebrow="Industry tools" title="Tools & Technologies"
+            description="Industry-grade software and tooling you will master." align="left" size="sm" />
+          <ul class="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            @for (tool of getTools(); track $index) {
+            <li
+              class="group flex items-center gap-2.5 rounded-xl border border-stone-200 bg-stone-50 p-2.5 transition hover:-translate-y-0.5 hover:border-gold-500/60 hover:bg-white dark:border-white/10 dark:bg-white/5 dark:hover:bg-neutral-900">
+              <span
+                class="grid h-7 w-7 flex-none place-items-center rounded-md bg-gold-500/10 text-gold-600 ring-1 ring-gold-500/15 dark:text-gold-300">
+                <i class="fas fa-cube text-[10px]"></i>
+              </span>
+              <span class="text-[12.5px] font-semibold text-neutral-800 dark:text-neutral-100">{{ tool }}</span>
+            </li>
+            }
+          </ul>
+        </article>
+        }
+
+        <!-- RELATED (sub courses) -->
+        @if (activeTab() === 'related' && subCourses().length) {
+        <article id="cd-related"
+          class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft sm:p-5 dark:border-white/10 dark:bg-neutral-950">
+          <app-section-header eyebrow="More from {{ getStreamName() }}" title="Related courses"
+            description="Explore other professional tracks in this stream." align="left" size="sm" />
+          <div class="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            @for (sub of subCourses().slice(0, 6); track sub._id) {
+            <a [routerLink]="['/courses', sub.slug]"
+              class="group/card block overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-gold-500/60 hover:shadow-soft dark:border-white/10 dark:bg-neutral-900">
+              <div class="relative aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-neutral-950">
+                @if (sub.image) {
+                <img [src]="api.getImageUrl(sub.image)" [alt]="sub.title" loading="lazy" width="320" height="240"
+                  class="h-full w-full object-cover transition duration-700 group-hover/card:scale-105"
+                  (error)="api.handleImageError($event, sub.title)" />
+                } @else {
+                <div class="grid h-full w-full place-items-center text-neutral-400"><i
+                    class="fas fa-graduation-cap text-2xl"></i></div>
+                }
+              </div>
+              <div class="p-4">
+                <h4
+                  class="line-clamp-1 font-display text-sm font-bold text-neutral-900 group-hover/card:text-gold-700 dark:text-white dark:group-hover/card:text-gold-300">
+                  {{ sub.title }}</h4>
+                <p class="mt-1 line-clamp-2 text-xs text-neutral-600 dark:text-neutral-300">{{ sub.shortDesc ||
+                  sub.subtitle }}</p>
+                <div class="mt-3 flex items-center justify-between">
+                  <span
+                    class="inline-flex items-center gap-1 text-[12px] font-bold text-neutral-700 dark:text-neutral-200">View<i
+                      class="fas fa-arrow-right text-[10px]"></i></span>
+                  @if (sub.duration) {
+                  <span class="text-[11px] text-neutral-500 dark:text-neutral-400">{{ sub.duration }}</span>
+                  }
+                </div>
+              </div>
+            </a>
+            }
+          </div>
+        </article>
+        }
+
+        <!-- BIG CTA banner -->
+        <article class="relative overflow-hidden rounded-2xl bg-neutral-900 p-5 text-white shadow-soft sm:p-7">
+          <div class="absolute inset-0 bg-mesh-dark opacity-70"></div>
+          <svg class="pointer-events-none absolute -right-6 -top-6 h-44 w-44 animate-spin-slow text-gold-500/20"
+            viewBox="0 0 200 200" fill="currentColor">
+            <polygon points="100,10 190,55 190,145 100,190 10,145 10,55" />
+          </svg>
+          <svg class="pointer-events-none absolute -bottom-6 -left-6 h-36 w-36 animate-spin-reverse text-brand-400/20"
+            viewBox="0 0 200 200" fill="currentColor">
+            <polygon points="100,15 175,55 175,145 100,185 25,145 25,55" />
+          </svg>
+          <div class="relative grid items-center gap-4 lg:grid-cols-[1.6fr_1fr] lg:gap-6">
+            <div class="space-y-2">
+              <span
+                class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300"><i
+                  class="fas fa-bolt text-[10px]"></i>Limited seats · Live batch</span>
+              <h3 class="font-display text-lg font-extrabold leading-tight sm:text-xl">Start your career in {{ c.title
+                }}</h3>
+              <p class="max-w-md text-[13px] leading-relaxed text-neutral-300">Talk to a counsellor and get a
+                personalised roadmap within minutes.</p>
+            </div>
+            <div class="flex flex-row items-center gap-2">
+              <button type="button" (click)="openLeadForm()"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gold-500 px-3 py-2 text-xs font-bold text-neutral-950 transition hover:bg-gold-400 sm:text-sm">
+                <i class="fas fa-paper-plane text-[10px]"></i>Apply now
+              </button>
+              <a routerLink="/contact"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/20 px-3 py-2 text-xs font-bold text-white transition hover:border-gold-400 hover:text-gold-300 sm:text-sm">
+                <i class="fas fa-headset text-[10px]"></i>Talk to us
+              </a>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- STICKY ENROLLMENT SIDEBAR -->
+      <aside class="lg:col-span-1">
+        <div class="space-y-3 lg:sticky lg:top-[120px]">
+          <!-- Pricing card -->
+          <div
+            class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-soft dark:border-white/10 dark:bg-neutral-950">
+            <div
+              class="relative overflow-hidden bg-linear-to-br from-neutral-900 via-neutral-800 to-neutral-900 p-4 text-white">
+              <div class="absolute inset-0 bg-mesh-dark opacity-70"></div>
+              <div class="relative">
+                <p class="text-[9.5px] font-bold uppercase tracking-widest text-gold-300">Course fee</p>
+                <p class="font-display text-2xl font-extrabold leading-none">
+                  {{ c.price || 'Talk to us' }}
+                </p>
+                <p class="mt-1 text-[10.5px] text-neutral-300">Inclusive of all taxes · EMI available</p>
+              </div>
+            </div>
+            <div class="space-y-2 p-4">
+              <button type="button" (click)="openLeadForm()"
+                class="group inline-flex w-full items-center justify-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400 sm:text-sm">
+                <i class="fas fa-paper-plane text-[10px]"></i>Apply Now<i
+                  class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-1"></i>
+              </button>
+              <a routerLink="/contact"
+                class="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-stone-300 px-3 py-2.5 text-xs font-bold text-neutral-700 transition hover:border-gold-500 hover:text-gold-700 dark:border-white/15 dark:text-neutral-200 dark:hover:border-gold-400 sm:text-sm">
+                <i class="fas fa-comments text-[10px]"></i>Free consultation
+              </a>
+              <ul class="space-y-1.5 border-t border-stone-200 pt-2.5 text-[11.5px] dark:border-white/10">
+                @for (perk of getEnrollmentPerks(); track perk.text + '-' + $index) {
+                <li class="flex items-center gap-2 text-neutral-600 dark:text-neutral-300">
+                  <i class="fas {{ perk.icon }} text-[11px] text-gold-500"></i>{{ perk.text }}
+                </li>
+                } @empty {
+                <li class="text-neutral-500 dark:text-neutral-400">Course highlights will appear here.</li>
+                }
+              </ul>
+            </div>
+          </div>
+
+          <!-- Counsellor card -->
+          <div
+            class="rounded-2xl border border-stone-200 bg-white p-4 shadow-soft dark:border-white/10 dark:bg-neutral-950">
+            <p class="text-[9.5px] font-bold uppercase tracking-widest text-gold-700 dark:text-gold-400">Need help?</p>
+            <h4 class="mt-1 font-display text-sm font-bold text-neutral-900 dark:text-white">Talk to a counsellor</h4>
+            <p class="mt-0.5 text-[11px] text-neutral-600 dark:text-neutral-300">Mon–Sat · 10:00 to 19:00</p>
+            <div class="mt-2.5 space-y-1.5 text-[13px]">
+              @if (branding.primaryPhone(); as phone) {
+              <a [href]="branding.telHref()"
+                class="flex items-center gap-2 rounded-lg bg-stone-50 px-2.5 py-1.5 font-semibold text-neutral-800 transition hover:bg-stone-100 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10">
+                <i class="fas fa-phone-volume text-[11px] text-gold-500"></i>{{ phone }}
+              </a>
+              }
+              @if (branding.whatsappHref(); as wa) {
+              <a [href]="wa" target="_blank" rel="noopener"
+                class="flex items-center gap-2 rounded-lg bg-emerald-500/10 px-2.5 py-1.5 font-semibold text-emerald-700 transition hover:bg-emerald-500/20 dark:text-emerald-300">
+                <i class="fab fa-whatsapp text-[11px]"></i>WhatsApp us
+              </a>
+              }
+              @if (branding.primaryEmail(); as email) {
+              <a [href]="'mailto:' + email"
+                class="flex items-center gap-2 rounded-lg bg-stone-50 px-2.5 py-1.5 font-semibold text-neutral-800 transition hover:bg-stone-100 dark:bg-white/5 dark:text-neutral-100 dark:hover:bg-white/10">
+                <i class="fas fa-envelope text-[11px] text-gold-500"></i><span class="truncate">{{ email }}</span>
+              </a>
+              }
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- RELATED · cards row at bottom of page -->
+@if (relatedCourses() && relatedCourses().length) {
+<section class="bg-white py-8 dark:bg-neutral-950 sm:py-10">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <app-section-header eyebrow="Continue exploring" title="More courses for you" ctaLabel="All courses"
+      ctaLink="/courses" align="split" size="sm" />
+    <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      @for (rc of relatedCourses(); track rc._id) {
+      <a [routerLink]="['/courses', rc.slug]"
+        class="group/card overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-gold-500/60 hover:shadow-soft dark:border-white/10 dark:bg-neutral-900">
+        <div class="relative aspect-[4/3] overflow-hidden bg-stone-100 dark:bg-neutral-950">
+          @if (rc.image) {
+          <img [src]="api.getImageUrl(rc.image)" [alt]="rc.title" loading="lazy" width="320" height="240"
+            class="h-full w-full object-cover transition duration-700 group-hover/card:scale-105"
+            (error)="api.handleImageError($event, rc.title)" />
+          } @else {
+          <div class="grid h-full w-full place-items-center text-neutral-400"><i
+              class="fas fa-graduation-cap text-2xl"></i></div>
+          }
+        </div>
+        <div class="p-4">
+          <h4
+            class="line-clamp-1 font-display text-sm font-bold text-neutral-900 group-hover/card:text-gold-700 dark:text-white dark:group-hover/card:text-gold-300">
+            {{ rc.title }}</h4>
+          <p class="mt-1 line-clamp-2 text-xs text-neutral-600 dark:text-neutral-300">{{ rc.shortDesc || rc.subtitle }}
+          </p>
+          <div class="mt-3 flex items-center justify-between">
+            <span
+              class="inline-flex items-center gap-1 text-[12px] font-bold text-neutral-700 dark:text-neutral-200">Learn
+              more<i class="fas fa-arrow-right text-[10px]"></i></span>
+            @if (rc.duration) {
+            <span class="text-[11px] text-neutral-500 dark:text-neutral-400">{{ rc.duration }}</span>
+            }
+          </div>
+        </div>
+      </a>
+      }
+    </div>
+  </div>
+</section>
+}
+
+<!-- ── SECTION 5: Tagline Banner ─────────────────────────────────────────── -->
+@if (taglineBanner(); as tb) {
+<app-tagline-banner [tagline]="tb.tagline" [eyebrow]="tb.eyebrow"
+  [description]="tb.description" [ctaLabel]="tb.ctaLabel"
+  [ctaLink]="tb.ctaLink" />
+}
+
+<!-- COURSE-SPECIFIC FAQs -->
+@if (courseFaqs().length) {
+<section class="bg-white py-10 dark:bg-neutral-950 sm:py-12">
+  <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
+    <div class="mb-6 text-center lg:text-left">
+      <p [class]="'text-[10px] font-bold uppercase tracking-[0.2em] text-gold-700 dark:text-gold-400 sm:text-xs'">
+        Common Questions
+      </p>
+      <h2 class="mt-1 font-display text-xl font-extrabold text-neutral-900 dark:text-white sm:text-2xl">
+        Frequently Asked Questions
+      </h2>
+      <p class="mt-1 text-[13px] text-neutral-600 dark:text-neutral-300">
+        Quick answers to common questions about this course
+      </p>
+    </div>
+
+    <div class="space-y-2">
+      @for (faq of courseFaqs(); track faq._id || $index) {
+      <article
+        class="overflow-hidden rounded-xl border border-stone-200 bg-white transition hover:border-gold-500/40 dark:border-white/10 dark:bg-neutral-900"
+        [class.border-gold-500/60]="openFaqIndex() === $index">
+        <button type="button" (click)="toggleFaq($index)"
+          class="flex w-full items-center justify-between gap-3 px-4 py-3 text-left sm:px-5 sm:py-3.5"
+          [attr.aria-expanded]="openFaqIndex() === $index">
+          <span class="flex items-start gap-2.5">
+            <span
+              class="mt-0.5 grid h-6 w-6 flex-none place-items-center rounded-full bg-gold-500/10 text-gold-700 dark:text-gold-300">
+              <i class="fas fa-circle-question text-[11px]"></i>
+            </span>
+            <span class="text-[13px] font-semibold text-neutral-900 dark:text-white sm:text-sm">
+              {{ faq.question }}
+            </span>
+          </span>
+          <i class="fas fa-chevron-down flex-none text-[10px] text-neutral-500 transition-transform duration-300 dark:text-neutral-400"
+            [class.rotate-180]="openFaqIndex() === $index"></i>
+        </button>
+        @if (openFaqIndex() === $index) {
+        <div class="border-t border-stone-100 px-4 py-3 dark:border-white/10 sm:px-5 sm:py-3.5">
+          <div class="pl-8.5 text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300"
+            [innerHTML]="faq.answer"></div>
+        </div>
+        }
+      </article>
+      }
+    </div>
+
+    <div class="mt-5 text-center">
+      <a routerLink="/faq"
+        class="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-700 transition hover:text-gold-700 dark:text-neutral-200 dark:hover:text-gold-300 sm:text-sm">
+        View all FAQs
+        <i class="fas fa-arrow-right text-[10px]"></i>
+      </a>
+    </div>
+  </div>
+</section>
+}
+
+<!-- FAQ / DOUBT CLEARING SECTION -->
+<section class="bg-white py-10 dark:bg-neutral-950 sm:py-14">
+  <div class="mx-auto max-w-3xl px-4 text-center sm:px-6 lg:px-8">
+    <div
+      class="rounded-2xl border border-stone-200 bg-linear-to-br from-stone-50 to-white p-6 shadow-soft dark:border-white/10 dark:from-neutral-900 dark:to-neutral-950 sm:p-8">
+      <div
+        class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-gold-500/10 text-gold-600 dark:text-gold-300">
+        <i class="fas fa-circle-question text-2xl"></i>
+      </div>
+      <h2 class="mt-4 font-display text-xl font-extrabold text-neutral-900 dark:text-white sm:text-2xl">
+        Still have any doubt?
+      </h2>
+      <p class="mt-2 text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-sm">
+        Our expert counsellors are here to help you make the right decision. Get personalized guidance about course
+        details, career paths, and enrollment process.
+      </p>
+      <div class="mt-5 flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
+        <button type="button" (click)="openLeadForm()"
+          class="group inline-flex items-center gap-2 rounded-full bg-neutral-900 px-5 py-2.5 text-xs font-bold text-white transition hover:-translate-y-0.5 hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400 sm:text-sm">
+          <i class="fas fa-comments text-[10px]"></i>
+          Talk to the Counsellor
+          <i class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-0.5"></i>
+        </button>
+        @if (branding.primaryPhone(); as phone) {
+        <a [href]="branding.telHref()"
+          class="inline-flex items-center gap-2 rounded-full border border-stone-300 px-5 py-2.5 text-xs font-bold text-neutral-700 transition hover:border-gold-500 hover:text-gold-700 dark:border-white/15 dark:text-neutral-200 dark:hover:border-gold-400 sm:text-sm">
+          <i class="fas fa-phone-volume text-[10px]"></i>
+          {{ phone }}
+        </a>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MOBILE STICKY CTA BAR (above bottom nav) -->
+<div class="pointer-events-none fixed inset-x-0 bottom-[88px] z-30 px-3 lg:hidden">
+  <div
+    class="pointer-events-auto mx-auto flex max-w-md items-center gap-2 rounded-3xl border border-stone-200 bg-white/95 p-2 shadow-2xl backdrop-blur dark:border-white/10 dark:bg-neutral-900/90">
+    <div class="ml-2 flex-1 leading-tight">
+      <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Course</p>
+      <p class="line-clamp-1 text-[12px] font-extrabold text-neutral-900 dark:text-white">{{ c.title }}</p>
+    </div>
+    <button type="button" (click)="openLeadForm()"
+      class="inline-flex items-center gap-2 rounded-2xl bg-neutral-900 px-4 py-2.5 text-xs font-bold text-white dark:bg-gold-500 dark:text-neutral-950">
+      <i class="fas fa-paper-plane text-[10px]"></i>Apply
+    </button>
+  </div>
+</div>
+}
+
+<!-- ============================================================
+     NOT FOUND
+============================================================ -->
+@if (!loading() && !error() && !course()) {
+<section class="grid min-h-[60vh] place-items-center bg-white dark:bg-neutral-950">
+  <div class="text-center">
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-stone-100 text-neutral-400 dark:bg-white/5">
+      <i class="fas fa-graduation-cap text-2xl"></i>
+    </div>
+    <h2 class="mt-4 font-display text-2xl font-bold text-neutral-900 dark:text-white">Course not found</h2>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">The course you're looking for doesn't exist or has
+      been removed.</p>
+    <a routerLink="/courses" [class]="ui.btn.primary + ' mt-5'">Browse all courses</a>
+  </div>
+</section>
+}
+
+<!-- LEAD FORM -->
+<app-lead-form [isOpen]="showLeadForm()" [courseTitle]="selectedCourseTitle()" [courseSlug]="selectedCourseSlug()"
+  [purpose]="leadFormPurpose()" source="course-detail" (closed)="showLeadForm.set(false); leadFormPurpose.set('apply')"
+  (submitted)="onLeadFormSubmitted()" />

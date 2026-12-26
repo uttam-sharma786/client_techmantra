@@ -1,0 +1,35 @@
+<div class="flex min-h-[100dvh] w-full min-w-0 flex-col">
+  <app-header class="fixed inset-x-0 top-0 z-[80] block" />
+  <main [class]="'w-full min-w-0 flex-1 pb-0 pt-[64px] sm:pt-[72px] lg:pt-[124px] lg:pb-0 ' + ui.section.page">
+    <router-outlet />
+  </main>
+  <app-footer />
+</div>
+
+<!-- Fixed right-side social dock (global) -->
+<aside
+  class="fixed right-2 top-1/2 z-40 hidden -translate-y-1/2 flex-col gap-1.5 rounded-full border border-stone-200/80 bg-white/80 p-1.5 shadow-soft backdrop-blur-md dark:border-white/10 dark:bg-neutral-900/70 sm:flex"
+  aria-label="Social links"
+>
+  @for (s of socialDock(); track s.label) {
+    <a
+      [href]="s.url || '#'"
+      [attr.aria-label]="s.label"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="group grid h-9 w-9 place-items-center rounded-full text-white transition-all duration-300 hover:-translate-y-0.5 hover:scale-110 hover:shadow-lg hover:brightness-110 {{ s.brandClass }}"
+    >
+      <i class="{{ s.icon }} text-[13px]"></i>
+    </a>
+  }
+</aside>
+
+<!-- Mobile-only bottom navigation -->
+<app-mobile-bottom-nav (applyClicked)="showLeadForm.set(true)" />
+
+<!-- Global lead form modal -->
+<app-lead-form
+  [isOpen]="showLeadForm()"
+  source="layout-mobile-cta"
+  (closed)="showLeadForm.set(false)"
+/>

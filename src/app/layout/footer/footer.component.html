@@ -1,0 +1,207 @@
+<footer class="relative overflow-hidden bg-stone-50 text-neutral-700 dark:bg-neutral-950 dark:text-neutral-300">
+  <!-- decorative polygons -->
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -left-24 top-12 h-72 w-72 animate-[shapeMorph_14s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="absolute right-0 top-1/2 h-80 w-80 -translate-y-1/2 animate-[shapeMorph_18s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <!-- CTA banner (hidden on pages with their own CTA — home, workshops) -->
+    @if (showFooterCta()) {
+      <div class="-mt-0 mb-6 rounded-2xl border border-stone-200 bg-white shadow-soft dark:border-white/10 dark:bg-neutral-900 sm:mt-0 sm:mb-10">
+        <div class="grid items-center gap-4 p-5 sm:p-6 lg:grid-cols-[1.6fr_1fr] lg:gap-6">
+          <div class="space-y-2">
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/10 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+              <i class="fas fa-bolt text-[10px]"></i> Take the next step
+            </span>
+            <h3 class="font-display text-xl font-extrabold leading-tight text-neutral-900 dark:text-white sm:text-2xl">
+              Build a future-proof career with {{ branding.siteName() }}
+            </h3>
+            <p class="max-w-xl text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+              Live mentorship, hands-on projects, and placement support{{ studentCount() ? ' — join ' + studentCount() + ' learners shaping India\'s design & engineering future.' : '.' }}
+            </p>
+          </div>
+          <div class="flex flex-row items-center gap-2">
+            <a [routerLink]="['/registration']" class="group inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-neutral-900 px-3 py-2 text-xs font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400 sm:text-sm">
+              <i class="fas fa-graduation-cap text-[10px]"></i> Enroll Now
+              <i class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-1"></i>
+            </a>
+            <a [routerLink]="['/contact']" class="inline-flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-stone-200 px-3 py-2 text-xs font-bold text-neutral-800 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-neutral-100 dark:hover:border-gold-400 dark:hover:text-gold-300 sm:text-sm">
+              <i class="fas fa-comments text-[10px]"></i> Talk to Counsellor
+            </a>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Main grid -->
+    <div
+      class="grid gap-8 pb-12 sm:grid-cols-2 lg:grid-cols-6"
+      [class.pt-10]="!showFooterCta()"
+    >
+      <div class="min-w-0 lg:col-span-2">
+        <div class="flex min-w-0 items-start gap-3 sm:flex-row sm:items-center sm:gap-4">
+          @if (branding.logoSrc(); as footLogo) {
+            <img
+              [src]="footLogo"
+              [alt]="branding.siteName()"
+              width="80"
+              height="80"
+              decoding="async"
+              class="h-16 w-auto shrink-0 object-contain sm:h-20 md:h-24"
+            />
+          }
+          <div class="min-w-0 flex-1 leading-[1.15]">
+            <p class="font-display text-[clamp(1rem,3vw,1.25rem)] font-extrabold uppercase tracking-[0.03em] text-neutral-900 dark:text-white sm:tracking-[0.04em]">
+              {{ branding.siteName() }}
+            </p>
+            <p class="mt-1 max-w-full text-[9px] font-semibold uppercase tracking-[0.12em] text-neutral-600 dark:text-neutral-300 sm:text-[10px] sm:tracking-[0.16em] md:tracking-[0.18em]">
+              {{ branding.siteTagline() }}
+            </p>
+            <p class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-gold-500/10 px-2 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-gold-700 dark:bg-gold-500/15 dark:text-gold-300 md:tracking-[0.18em]">
+              <i class="fas fa-certificate shrink-0 text-[9px]"></i>
+              <span class="truncate">ISO 9001:2015</span>
+            </p>
+          </div>
+        </div>
+        <p class="mt-4 max-w-md text-sm leading-relaxed text-neutral-600 dark:text-neutral-400">
+          THE NEXT-GEN WORKFORCE STARTS HERE — Learn from industry experts, work on real-world projects, and master AI-powered skills designed
+to prepare you for the careers of tomorrow.
+        </p>
+        <div class="mt-5 flex items-center gap-2">
+          @if (social().facebook) { <a [href]="social().facebook" target="_blank" rel="noopener" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-facebook-f text-xs"></i></a> }
+          @if (social().twitter) { <a [href]="social().twitter" target="_blank" rel="noopener" aria-label="X (Twitter)" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-x-twitter text-xs"></i></a> }
+          @if (social().instagram) { <a [href]="social().instagram" target="_blank" rel="noopener" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-instagram text-xs"></i></a> }
+          @if (social().linkedin) { <a [href]="social().linkedin" target="_blank" rel="noopener" aria-label="LinkedIn" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-linkedin-in text-xs"></i></a> }
+          @if (social().youtube) { <a [href]="social().youtube" target="_blank" rel="noopener" aria-label="YouTube" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-youtube text-xs"></i></a> }
+          @if (branding.googleBusinessProfileUrl(); as gbp) { <a [href]="gbp" target="_blank" rel="noopener" aria-label="Google Business Profile" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:-translate-y-0.5 hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300 dark:hover:border-gold-400"><i class="fab fa-google text-xs"></i></a> }
+        </div>
+      </div>
+
+      <div>
+        <p class="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-neutral-900 dark:text-white">Explore</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          @for (link of quickLinks; track link.path) {
+            <li><a [routerLink]="link.path" class="inline-flex items-center gap-2 text-neutral-600 transition hover:text-gold-600 dark:text-neutral-300 dark:hover:text-gold-300"><i class="fas fa-angle-right text-[10px] text-neutral-400"></i>{{ link.label }}</a></li>
+          }
+        </ul>
+      </div>
+
+      <div>
+        <p class="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-neutral-900 dark:text-white">Services</p>
+        <ul class="mt-4 space-y-2 text-sm">
+          @if (loading()) {
+            @for (i of [1,2,3,4]; track 'footer-service-skeleton-' + i) {
+              <li class="h-4 w-3/4 animate-pulse rounded bg-stone-200/70 dark:bg-white/10"></li>
+            }
+          } @else if (services().length) {
+            @for (svc of services(); track svc._id) {
+              <li><a [routerLink]="['/services', svc.slug]" class="inline-flex items-center gap-2 text-neutral-600 transition hover:text-gold-600 dark:text-neutral-300 dark:hover:text-gold-300"><i class="fas fa-angle-right text-[10px] text-neutral-400"></i>{{ svc.title }}</a></li>
+            }
+          } @else {
+            <li class="text-xs text-neutral-500 dark:text-neutral-400">No services available.</li>
+          }
+          <li class="pt-1">
+            <a [routerLink]="['/services']" class="inline-flex items-center gap-2 font-semibold text-gold-700 transition hover:text-gold-600 dark:text-gold-300 dark:hover:text-gold-200">
+              <i class="fas fa-angle-right text-[10px]"></i>View All Services
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <p class="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-neutral-900 dark:text-white">Reach Us</p>
+        <ul class="mt-4 space-y-3 text-sm">
+          @if (contactPhones.length) {
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-300"><i class="fas fa-phone-volume text-[11px]"></i></span>
+              <div class="min-w-0 flex-1">
+                @for (p of contactPhones; track 'footer-phone-' + p + '-' + $index) {
+                  <a [href]="'tel:' + p" class="block truncate text-neutral-700 transition hover:text-gold-600 dark:text-neutral-200 dark:hover:text-gold-300">{{ p }}</a>
+                }
+              </div>
+            </li>
+          }
+          @if (contactEmails.length) {
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-300"><i class="fas fa-envelope text-[11px]"></i></span>
+              <div class="min-w-0 flex-1">
+                @for (e of contactEmails; track 'footer-email-' + e + '-' + $index) {
+                  <a [href]="'mailto:' + e" [title]="e" class="block break-all text-neutral-700 transition hover:text-gold-600 dark:text-neutral-200 dark:hover:text-gold-300">{{ e }}</a>
+                }
+              </div>
+            </li>
+          }
+          @if (contactAddressLine) {
+            <li class="flex items-start gap-3">
+              <span class="mt-0.5 grid h-7 w-7 flex-none place-items-center rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-300"><i class="fas fa-location-dot text-[11px]"></i></span>
+              <p class="min-w-0 flex-1 text-neutral-700 dark:text-neutral-200">{{ contactAddressLine }}</p>
+            </li>
+          }
+        </ul>
+      </div>
+
+      <div>
+        <p class="font-display text-sm font-extrabold uppercase tracking-[0.2em] text-neutral-900 dark:text-white">Latest Blogs</p>
+        <ul class="mt-4 space-y-3">
+          @if (loadingBlogs()) {
+            @for (i of [1,2,3]; track 'footer-blog-skeleton-' + i) {
+              <li class="flex items-center gap-3">
+                <span class="h-10 w-14 flex-none animate-pulse rounded-md bg-stone-200/70 dark:bg-white/10"></span>
+                <span class="h-4 flex-1 animate-pulse rounded bg-stone-200/70 dark:bg-white/10"></span>
+              </li>
+            }
+          } @else if (latestBlogs().length) {
+            @for (post of latestBlogs(); track post._id || post.slug) {
+              <li>
+                <a [routerLink]="['/blog', post.slug]" class="group flex items-center gap-3">
+                  @if (api.getPageImageUrl(post); as img) {
+                    <img [src]="img" [alt]="post.title" width="56" height="40" loading="lazy"
+                      class="h-10 w-14 flex-none rounded-md border border-stone-200 object-cover dark:border-white/10" />
+                  } @else {
+                    <span class="grid h-10 w-14 flex-none place-items-center rounded-md border border-stone-200 bg-stone-100 text-gold-600 dark:border-white/10 dark:bg-white/5 dark:text-gold-300">
+                      <i class="fas fa-newspaper text-xs"></i>
+                    </span>
+                  }
+                  <span class="min-w-0 flex-1">
+                    <span class="block truncate text-[13px] font-semibold text-neutral-700 transition group-hover:text-gold-600 dark:text-neutral-200 dark:group-hover:text-gold-300">{{ post.title }}</span>
+                    @if (post.createdAt) {
+                      <span class="mt-0.5 block text-[10.5px] text-neutral-500 dark:text-neutral-400">{{ api.formatDate(post.createdAt) }}</span>
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          } @else {
+            <li class="text-xs text-neutral-500 dark:text-neutral-400">No blog posts yet.</li>
+          }
+          <li class="pt-1">
+            <a [routerLink]="['/blog']" class="inline-flex items-center gap-2 text-sm font-semibold text-gold-700 transition hover:text-gold-600 dark:text-gold-300 dark:hover:text-gold-200">
+              <i class="fas fa-angle-right text-[10px]"></i>View All Blogs
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom strip -->
+    <div class="flex flex-col items-center justify-between gap-4 border-t border-stone-200 py-6 pb-24 text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400 md:flex-row lg:pb-8">
+      <p class="text-center md:text-left">
+        © {{ currentYear }} {{ branding.siteName() }}. All rights reserved. 
+      </p>
+      <ul class="flex flex-wrap items-center gap-x-5 gap-y-2">
+        @for (link of legalLinks; track link.path) {
+          <li><a [routerLink]="link.path" class="transition hover:text-gold-600 dark:hover:text-gold-300">{{ link.label }}</a></li>
+        }
+      </ul>
+    </div>
+  </div>
+
+  <!-- Floating WhatsApp -->
+  @if (social().whatsapp) {
+    <a [href]="social().whatsapp" target="_blank" rel="noopener" aria-label="Chat on WhatsApp" class="group fixed bottom-6 right-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500 text-white shadow-2xl ring-4 ring-emerald-200/40 transition hover:scale-105 dark:ring-emerald-900/40">
+      <span class="absolute inset-0 animate-ping rounded-full bg-emerald-400/40"></span>
+      <i class="fab fa-whatsapp relative text-2xl"></i>
+    </a>
+  }
+</footer>

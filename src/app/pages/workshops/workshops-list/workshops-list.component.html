@@ -1,0 +1,209 @@
+<!-- HERO · Shared HeroBannerComponent — fetches from 'workshops' category with live upcoming countdown -->
+<app-hero-banner
+  categorySlug="workshops"
+  [customBannerPages]="workshops()"
+
+  ctaSecondaryRoute="/workshops"
+  [compact]="true"
+  [showWorkshopCountdown]="true"
+  [upcomingWorkshopItem]="upcomingWorkshop()"
+  [countdownData]="countdown()"
+  (ctaClick)="openLeadForm()"
+  (registerWorkshop)="openApply($event)"
+/>
+
+<section class="min-h-[60vh] bg-stone-50 py-10 dark:bg-neutral-950">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    @if (loading()) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (i of [1,2,3,4,5,6,7,8]; track 'workshops-skeleton-' + i) {
+          <div class="h-72 animate-pulse rounded-2xl border border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-neutral-900"></div>
+        }
+      </div>
+    } @else if (paginatedWorkshops().length > 0) {
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        @for (w of paginatedWorkshops(); track w._id) {
+          <article class="group relative flex flex-col overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-sm ring-1 ring-transparent transition hover:-translate-y-0.5 hover:border-gold-400/70 hover:shadow-lg hover:ring-gold-500/20 dark:border-white/10 dark:bg-neutral-900 dark:hover:border-gold-500/50">
+            <a [routerLink]="['/workshops', getWorkshopSlug(w)]" class="flex flex-1 flex-col">
+              @if (api.getPageImageUrl(w)) {
+                <div class="relative overflow-hidden">
+                  <img
+                    [src]="api.getPageImageUrl(w)"
+                    [alt]="w.title"
+                    loading="lazy"
+                    width="400"
+                    height="220"
+                    class="h-36 w-full object-cover transition-transform duration-500 group-hover:scale-[1.05]"
+                    (error)="onCardImageError($event)"
+                  />
+                  <div class="absolute inset-0 bg-linear-to-t from-black/20 to-transparent opacity-0 transition-opacity group-hover:opacity-100"></div>
+                </div>
+              } @else {
+                <div class="flex h-36 w-full items-center justify-center bg-linear-to-br from-gold-50 to-amber-100 dark:from-neutral-800 dark:to-neutral-700">
+                  <i class="fas fa-chalkboard-user text-3xl text-gold-400/60"></i>
+                </div>
+              }
+
+              <div class="flex flex-1 flex-col p-3.5">
+                <div class="flex items-center justify-between gap-2">
+                  <p class="text-[10px] font-bold uppercase tracking-[0.16em] text-gold-700 dark:text-gold-300">Workshop</p>
+                  @if (meta(w).mode) {
+                    <span class="rounded-md bg-stone-100 px-1.5 py-0.5 text-[10px] font-medium text-stone-600 dark:bg-neutral-800 dark:text-neutral-300 capitalize">
+                      {{ meta(w).mode }}
+                    </span>
+                  }
+                </div>
+                <h3 class="mt-1.5 line-clamp-2 text-[14px] font-semibold leading-snug text-neutral-900 transition group-hover:text-gold-700 dark:text-white dark:group-hover:text-gold-300">
+                  {{ w.title }}
+                </h3>
+
+                <div class="mt-2 space-y-1 text-[11px] text-neutral-500 dark:text-neutral-400">
+                  @if (dateRange(w)) {
+                    <p class="flex items-center gap-1.5">
+                      <i class="far fa-calendar text-gold-600 dark:text-gold-400 w-3.5 text-center"></i>
+                      <span>{{ dateRange(w) }}</span>
+                    </p>
+                  }
+                  @if (timeString(w)) {
+                    <p class="flex items-center gap-1.5">
+                      <i class="far fa-clock text-gold-600 dark:text-gold-400 w-3.5 text-center"></i>
+                      <span>{{ timeString(w) }}</span>
+                    </p>
+                  }
+                </div>
+
+                <div class="mt-4 flex items-center justify-between pt-3 border-t border-stone-100 dark:border-white/5">
+                  <div class="flex flex-col">
+                    <span class="text-[9px] uppercase font-semibold tracking-wider text-neutral-400">Fee</span>
+                    <span class="text-[13px] font-bold text-neutral-900 dark:text-gold-300">
+                      {{ feeString(w) }}
+                    </span>
+                  </div>
+                  @if (canApply(w)) {
+                    <button
+                      type="button"
+                      (click)="openApply(w, $event)"
+                      class="inline-flex items-center gap-1.5 rounded-lg bg-gold-500 px-3.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:bg-gold-600 hover:shadow dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400"
+                    >
+                      <i class="fas fa-edit text-[10px]"></i> Register
+                    </button>
+                  } @else {
+                    <span class="text-[10px] font-semibold uppercase tracking-wide text-neutral-400">Closed</span>
+                  }
+                </div>
+              </div>
+            </a>
+          </article>
+        }
+      </div>
+
+      @if (resultRange(); as range) {
+        <div class="mt-8 flex flex-col items-center gap-3 sm:flex-row sm:justify-between">
+          <p class="text-xs text-neutral-600 dark:text-neutral-400">
+            Showing <span class="font-semibold text-neutral-800 dark:text-neutral-200">{{ range.start }}–{{ range.end }}</span>
+            of <span class="font-semibold">{{ range.total }}</span> workshops
+          </p>
+          <nav class="flex items-center justify-center gap-1.5" aria-label="Workshops pagination">
+            <button
+              type="button"
+              (click)="previousPage()"
+              [disabled]="!paginationInfo().hasPreviousPage"
+              class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-200"
+              aria-label="Previous page"
+            >
+              <i class="fas fa-chevron-left text-xs"></i>
+            </button>
+            @for (pageNum of getPageNumbers(); track 'workshops-page-' + pageNum + '-' + $index) {
+              <button
+                type="button"
+                (click)="goToPage(pageNum)"
+                class="grid h-9 min-w-9 place-items-center rounded-full px-2 text-xs font-bold transition"
+                [class.bg-neutral-900]="currentPage() === pageNum"
+                [class.text-white]="currentPage() === pageNum"
+                [class.dark:bg-gold-500]="currentPage() === pageNum"
+                [class.dark:text-neutral-950]="currentPage() === pageNum"
+                [class.border]="currentPage() !== pageNum"
+                [class.border-stone-200]="currentPage() !== pageNum"
+                [class.text-neutral-700]="currentPage() !== pageNum"
+                [class.dark:border-white/10]="currentPage() !== pageNum"
+                [class.dark:text-neutral-200]="currentPage() !== pageNum"
+                [attr.aria-current]="currentPage() === pageNum ? 'page' : null"
+              >
+                {{ pageNum }}
+              </button>
+            }
+            <button
+              type="button"
+              (click)="nextPage()"
+              [disabled]="!paginationInfo().hasNextPage"
+              class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:cursor-not-allowed disabled:opacity-40 dark:border-white/10 dark:text-neutral-200"
+              aria-label="Next page"
+            >
+              <i class="fas fa-chevron-right text-xs"></i>
+            </button>
+          </nav>
+        </div>
+      }
+    } @else {
+      <div class="mx-auto flex max-w-md flex-col items-center gap-3 rounded-2xl border border-stone-200 bg-white p-10 text-center dark:border-white/10 dark:bg-neutral-900">
+        <div class="grid h-14 w-14 place-items-center rounded-2xl bg-gold-50 dark:bg-gold-500/10">
+          <i class="fas fa-chalkboard-user text-xl text-gold-500"></i>
+        </div>
+        <p class="text-sm font-semibold text-neutral-800 dark:text-stone-200">No workshops available</p>
+        <p class="text-xs text-neutral-500 dark:text-neutral-400">{{ errorMessage() || 'Please check back soon — new workshops are being scheduled.' }}</p>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- ============================================================
+     CTA · Ready to Build Future with AI (full-width banner)
+============================================================ -->
+<section class="relative isolate overflow-hidden bg-neutral-950 py-7 text-white sm:py-9">
+  <div class="absolute inset-0 bg-mesh-dark opacity-70"></div>
+  <div class="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div class="absolute -left-20 top-0 h-44 w-44 animate-[shapeMorph_18s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="absolute -right-16 bottom-0 h-52 w-52 animate-[shapeMorph_22s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+  </div>
+  <svg class="pointer-events-none absolute -right-5 top-4 h-28 w-28 animate-spin-slow text-gold-500/20" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true"><polygon points="100,10 190,55 190,145 100,190 10,145 10,55" /></svg>
+  <svg class="pointer-events-none absolute -bottom-5 -left-5 h-24 w-24 animate-spin-reverse text-brand-400/20" viewBox="0 0 200 200" fill="currentColor" aria-hidden="true"><polygon points="100,15 175,55 175,145 100,185 25,145 25,55" /></svg>
+
+  <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="mx-auto max-w-2xl text-center">
+      <span class="inline-flex items-center gap-1.5 rounded-full bg-gold-500/20 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.18em] text-gold-300">
+        <i class="fas fa-robot text-[10px]"></i>Admissions Open
+      </span>
+      <h2 class="mt-2 font-display text-xl font-extrabold leading-[1.15] tracking-tight sm:text-2xl">
+        Ready to Build <span class="text-gold-400">Future with AI</span>
+      </h2>
+      @if (workshopCategoryDesc()) {
+        <p class="mt-1.5 text-xs leading-relaxed text-neutral-300 sm:text-[13px]">
+          {{ workshopCategoryDesc() }}
+        </p>
+      }
+      <div class="mt-4 flex flex-col items-center justify-center gap-2 sm:flex-row">
+        <a routerLink="/registration" class="group inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gold-500 px-4 py-2 text-xs font-bold text-white transition hover:bg-gold-400 sm:w-auto sm:text-[13px]">
+          <i class="fas fa-graduation-cap text-[10px]"></i> Enroll Now
+          <i class="fas fa-arrow-right text-[10px] transition group-hover:translate-x-1"></i>
+        </a>
+        <a routerLink="/contact" class="inline-flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-white/20 px-4 py-2 text-xs font-bold text-white transition hover:border-gold-400 hover:text-gold-300 sm:w-auto sm:text-[13px]">
+          <i class="fas fa-comments text-[10px]"></i> Talk to Councillor
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<app-lead-form
+  [isOpen]="showLeadForm()"
+  [courseTitle]="selectedTitle()"
+  [courseSlug]="selectedSlug()"
+  [workshopId]="selectedId()"
+  [workshopVenue]="selectedVenue()"
+  [workshopDateRange]="selectedDateRange()"
+  [workshopMode]="selectedMode()"
+  [workshopFee]="selectedFee()"
+  [workshopTrainer]="selectedTrainer()"
+  source="workshop-page"
+  (closed)="showLeadForm.set(false)"
+/>

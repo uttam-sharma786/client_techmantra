@@ -1,0 +1,227 @@
+<!-- HERO · Shared HeroBannerComponent — fetches from 'courses' category -->
+<app-hero-banner
+  categorySlug="courses"
+
+  ctaSecondaryRoute="/courses"
+  [compact]="true"
+  (ctaClick)="openLeadForm()"
+/>
+
+<!-- Filters + Grid -->
+<section [class]="ui.section.compact + ' ' + ui.section.surface">
+  <div [class]="ui.section.container">
+    @if (isTrainingMode() && trainingTabs().length) {
+      <!-- Training tabs (Summer/Winter) -->
+      <div class="-mx-4 mb-4 flex snap-x items-stretch gap-1.5 overflow-x-auto px-4 sm:mx-0 sm:mb-6 sm:gap-2 sm:px-0 lg:flex-wrap lg:overflow-visible" role="tablist" aria-label="Training categories">
+        @for (cat of trainingTabs(); track cat._id || $index) {
+          <button
+            type="button"
+            (click)="setTrainingCategory(cat)"
+            class="group relative flex w-[min(65vw,300px)] flex-none snap-start overflow-hidden rounded-lg border bg-white text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:bg-neutral-900 sm:w-[320px] sm:rounded-xl lg:w-[380px]"
+            [class.border-gold-500]="isTrainingTabSelected(cat)"
+            [class.ring-2]="isTrainingTabSelected(cat)"
+            [class.ring-gold-500/30]="isTrainingTabSelected(cat)"
+            [class.shadow-gold-500/20]="isTrainingTabSelected(cat)"
+            [class.border-stone-200]="!isTrainingTabSelected(cat)"
+            [class.dark:border-white/10]="!isTrainingTabSelected(cat)"
+            [attr.aria-selected]="isTrainingTabSelected(cat)"
+          >
+            <!-- Gradient overlay on selected -->
+            @if (isTrainingTabSelected(cat)) {
+              <div class="pointer-events-none absolute inset-0 bg-linear-to-r from-gold-500/5 to-transparent"></div>
+            }
+            <div class="relative h-14 w-14 flex-none overflow-hidden bg-linear-to-br from-stone-100 to-stone-50 dark:from-neutral-900 dark:to-neutral-950 sm:h-18 sm:w-20">
+              @if (getCategoryImage(cat)) {
+                <img [src]="getCategoryImage(cat)" [alt]="cat.name || 'Training'" class="h-full w-full object-cover transition duration-500 group-hover:scale-110" loading="lazy" />
+              } @else {
+                <div class="grid h-full w-full place-items-center">
+                  <i class="fas fa-sun text-lg text-gold-500 sm:text-xl"></i>
+                </div>
+              }
+              <!-- Icon overlay for selected state -->
+              @if (isTrainingTabSelected(cat)) {
+                <div class="absolute inset-0 flex items-center justify-center bg-gold-500/20 backdrop-blur-[1px]">
+                  <i class="fas fa-check-circle text-lg text-gold-600 dark:text-gold-400"></i>
+                </div>
+              }
+            </div>
+            <div class="relative flex min-w-0 flex-1 items-center justify-between gap-1.5 p-1.5 sm:gap-2 sm:p-2">
+              <div class="min-w-0 flex-1">
+                <p class="truncate font-display text-[12px] font-bold leading-tight text-neutral-900 dark:text-white sm:text-[13px]" [class.text-gold-700]="isTrainingTabSelected(cat)" [class.dark:text-gold-300]="isTrainingTabSelected(cat)">{{ cat.name }}</p>
+                <p class="mt-0.5 text-[9px] font-semibold uppercase tracking-wider text-neutral-500 dark:text-neutral-400 sm:text-[10px]">Programs</p>
+              </div>
+              <span class="flex-none rounded-full px-1.5 py-0.5 text-[9px] font-bold shadow-sm sm:px-2 sm:text-[10px]"
+                [class.bg-gold-500]="isTrainingTabSelected(cat)"
+                [class.text-white]="isTrainingTabSelected(cat)"
+                [class.bg-stone-100]="!isTrainingTabSelected(cat)"
+                [class.text-neutral-700]="!isTrainingTabSelected(cat)"
+                [class.dark:bg-white/10]="!isTrainingTabSelected(cat)"
+                [class.dark:text-neutral-200]="!isTrainingTabSelected(cat)">
+                {{ getTrainingTabCount(cat) }}
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    } @else if (isCategoryMode() && !selectedParentCategory()) {
+      <div class="mb-6 grid gap-3 sm:grid-cols-2">
+        @for (cat of categoryTabs(); track cat._id || $index) {
+          <button
+            type="button"
+            (click)="setStreamTab(cat.name || '')"
+            class="group overflow-hidden rounded-2xl border border-stone-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-gold-500/60 hover:shadow-soft dark:border-white/10 dark:bg-neutral-900"
+          >
+            <div class="relative h-28 overflow-hidden bg-stone-100 dark:bg-neutral-950">
+              @if (getCategoryImage(cat)) {
+                <img [src]="getCategoryImage(cat)" [alt]="cat.name || 'Category'" class="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+              } @else {
+                <div class="grid h-full w-full place-items-center text-neutral-400">
+                  <i class="fas fa-layer-group text-2xl"></i>
+                </div>
+              }
+              <span class="absolute left-3 top-3 rounded-full bg-white/95 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-neutral-700 dark:bg-neutral-900/90 dark:text-neutral-200">
+                Parent category
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-2 p-3">
+              <p class="font-display text-[14px] font-bold text-neutral-900 dark:text-white">{{ cat.name }}</p>
+              <span class="rounded-full bg-stone-100 px-2 py-0.5 text-[10px] font-bold text-neutral-700 dark:bg-white/10 dark:text-neutral-200">
+                {{ getCategoryCardCount(cat._id || '') }}
+              </span>
+            </div>
+          </button>
+        }
+      </div>
+    }
+
+    <!-- Tab strip -->
+    @if (!isTrainingMode()) {
+    <div class="-mx-4 mb-8 flex snap-x items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0 lg:flex-wrap lg:overflow-visible" role="tablist">
+      @if (isCategoryMode() && selectedParentCategory()) {
+        <button
+          type="button"
+          (click)="goBackToParent()"
+          class="inline-flex flex-none snap-start items-center gap-2 rounded-full border border-stone-200 dark:border-white/15 px-4 py-2 text-xs font-bold text-neutral-700 dark:text-neutral-200 hover:border-gold-500 hover:text-gold-700 dark:hover:text-gold-300 transition">
+          <i class="fas fa-arrow-left text-[10px]"></i>
+          <span class="whitespace-nowrap">Back to {{ getCategoryBreadcrumb() }}</span>
+        </button>
+      }
+      @for (tabLabel of getStreamFilterLabels(); track $index) {
+        @if (!(isCategoryMode() && !selectedParentCategory() && tabLabel !== 'all')) {
+        <button
+          type="button"
+          (click)="setStreamTab(tabLabel)"
+          class="inline-flex flex-none snap-start items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold transition"
+          [class.bg-neutral-900]="selectedStreamTab() === tabLabel"
+          [class.text-white]="selectedStreamTab() === tabLabel"
+          [class.border-neutral-900]="selectedStreamTab() === tabLabel"
+          [class.dark:bg-gold-500]="selectedStreamTab() === tabLabel"
+          [class.dark:border-gold-500]="selectedStreamTab() === tabLabel"
+          [class.dark:text-neutral-950]="selectedStreamTab() === tabLabel"
+          [class.border-stone-200]="selectedStreamTab() !== tabLabel"
+          [class.text-neutral-700]="selectedStreamTab() !== tabLabel"
+          [class.hover:border-gold-500]="selectedStreamTab() !== tabLabel"
+          [class.hover:text-gold-700]="selectedStreamTab() !== tabLabel"
+          [class.dark:border-white/15]="selectedStreamTab() !== tabLabel"
+          [class.dark:text-neutral-200]="selectedStreamTab() !== tabLabel"
+        >
+          <span class="whitespace-nowrap">{{ tabLabel === 'all' ? (isCategoryMode() ? 'All Categories' : 'All streams') : tabLabel }}</span>
+          @if (tabLabel !== 'all') {
+            <span
+              class="ml-1 rounded-full px-1.5 py-0.5 text-[10px]"
+              [class.bg-white/20]="selectedStreamTab() === tabLabel"
+              [class.bg-stone-100]="selectedStreamTab() !== tabLabel"
+              [class.text-neutral-700]="selectedStreamTab() !== tabLabel"
+              [class.dark:bg-white/10]="selectedStreamTab() !== tabLabel"
+              [class.dark:text-neutral-300]="selectedStreamTab() !== tabLabel"
+            >{{ getStreamTabCount(tabLabel) }}</span>
+          }
+          @if (tabLabel === 'all') {
+            <span
+              class="ml-1 rounded-full px-1.5 py-0.5 text-[10px]"
+              [class.bg-white/20]="selectedStreamTab() === tabLabel"
+              [class.bg-stone-100]="selectedStreamTab() !== tabLabel"
+              [class.text-neutral-700]="selectedStreamTab() !== tabLabel"
+              [class.dark:bg-white/10]="selectedStreamTab() !== tabLabel"
+              [class.dark:text-neutral-300]="selectedStreamTab() !== tabLabel"
+            >{{ getStreamTabCount(tabLabel) }}</span>
+          }
+        </button>
+        }
+      }
+    </div>
+    }
+
+    @if (loading()) {
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        @for (i of [1,2,3,4,5,6,7,8]; track 'courses-skeleton-' + i) {
+          <div class="h-72 animate-pulse rounded-2xl border border-stone-200 bg-stone-100 dark:border-white/10 dark:bg-neutral-900"></div>
+        }
+      </div>
+    } @else if (paginatedCourses().length > 0) {
+      <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+        @for (course of paginatedCourses(); track course._id) {
+          <article class="group/card overflow-hidden rounded-2xl border border-stone-200 bg-white transition hover:-translate-y-1 hover:border-gold-500/60 hover:shadow-soft dark:border-white/10 dark:bg-neutral-900">
+            <a [routerLink]="getDetailRoute(course)" class="block">
+              <div class="relative aspect-[16/9] overflow-hidden bg-stone-100 dark:bg-neutral-950">
+                @if (api.resolvePageImage(course)) {
+                  <img [src]="api.resolvePageImage(course)" [alt]="course.title" loading="lazy" width="640" height="360" class="h-full w-full object-cover transition duration-700 group-hover/card:scale-105" (error)="api.markPageImageFailed(course)" />
+                } @else {
+                  <div class="grid h-full w-full place-items-center text-neutral-400">
+                    <i class="fas fa-graduation-cap text-3xl"></i>
+                  </div>
+                }
+              </div>
+            </a>
+            <div class="p-3">
+              <h3 class="line-clamp-1 font-display text-sm font-bold text-neutral-900 group-hover/card:text-gold-700 dark:text-white dark:group-hover/card:text-gold-300">{{ course.title }}</h3>
+              <div class="mt-2.5 flex items-center justify-between gap-2">
+                <a [routerLink]="getDetailRoute(course)" class="inline-flex items-center gap-1 text-xs font-bold text-neutral-700 transition hover:text-gold-700 dark:text-neutral-200 dark:hover:text-gold-300">
+                  Details<i class="fas fa-arrow-right text-[10px]"></i>
+                </a>
+                <button (click)="openLeadForm(course)" class="inline-flex items-center gap-1.5 rounded-full bg-neutral-900 px-3 py-1.5 text-[11px] font-bold text-white transition hover:bg-neutral-800 dark:bg-gold-500 dark:text-neutral-950 dark:hover:bg-gold-400">
+                  <i class="fas fa-paper-plane text-[10px]"></i>Apply
+                </button>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      @if (paginationInfo() && paginationInfo()!.totalPages > 1) {
+        <nav class="mt-10 flex items-center justify-center gap-1.5" aria-label="Pagination">
+          <button (click)="previousPage()" [disabled]="!paginationInfo()!.hasPreviousPage" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:opacity-40 dark:border-white/10 dark:text-neutral-200" aria-label="Previous page">
+            <i class="fas fa-chevron-left text-xs"></i>
+          </button>
+          @for (page of getPageNumbers(); track 'courses-page-' + page + '-' + $index) {
+            <button (click)="goToPage(page)" class="grid h-9 min-w-9 place-items-center rounded-full px-2 text-xs font-bold transition" [class.bg-neutral-900]="currentPage() === page" [class.text-white]="currentPage() === page" [class.dark:bg-gold-500]="currentPage() === page" [class.dark:text-neutral-950]="currentPage() === page" [class.border]="currentPage() !== page" [class.border-stone-200]="currentPage() !== page" [class.text-neutral-700]="currentPage() !== page" [class.dark:border-white/10]="currentPage() !== page" [class.dark:text-neutral-200]="currentPage() !== page" [attr.aria-current]="currentPage() === page ? 'page' : null">
+              {{ page }}
+            </button>
+          }
+          <button (click)="nextPage()" [disabled]="!paginationInfo()!.hasNextPage" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 disabled:opacity-40 dark:border-white/10 dark:text-neutral-200" aria-label="Next page">
+            <i class="fas fa-chevron-right text-xs"></i>
+          </button>
+        </nav>
+      }
+    } @else {
+      <div class="rounded-2xl border border-dashed border-stone-300 bg-stone-50 p-10 text-center dark:border-white/10 dark:bg-neutral-900">
+        <i class="fas fa-magnifying-glass text-2xl text-neutral-400"></i>
+        <p class="mt-3 text-sm font-semibold text-neutral-700 dark:text-neutral-200">No courses found for this selection.</p>
+        <button (click)="resetFilters()" class="mt-4 inline-flex items-center gap-2 rounded-full bg-neutral-900 px-4 py-2 text-xs font-bold text-white dark:bg-gold-500 dark:text-neutral-950">Reset filters</button>
+      </div>
+    }
+  </div>
+</section>
+
+<!-- Short Courses · from course catalog (courses with isShortCourse=true) — after main grid -->
+<app-short-courses-section
+  [sectionClass]="ui.section.compact + ' ' + ui.section.surface"
+/>
+
+<app-lead-form
+  [isOpen]="showLeadForm()"
+  [courseTitle]="selectedCourseTitle()"
+  [courseSlug]="selectedCourseSlug()"
+  source="courses-list"
+  (closed)="showLeadForm.set(false)"
+/>

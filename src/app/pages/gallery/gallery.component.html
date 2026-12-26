@@ -1,0 +1,213 @@
+<!-- ============================================================
+     HERO · Gallery
+============================================================ -->
+<section [class]="ui.section.hero">
+  <!-- decorative blurs -->
+  <div class="pointer-events-none absolute inset-0 -z-10">
+    <div class="absolute -left-24 top-12 h-64 w-64 animate-[shapeMorph_18s_ease-in-out_infinite] bg-gold-500/10 blur-3xl"></div>
+    <div class="absolute right-0 top-1/2 h-72 w-72 -translate-y-1/2 animate-[shapeMorph_22s_ease-in-out_infinite] bg-brand-500/10 blur-3xl"></div>
+  </div>
+
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <div class="max-w-5xl">
+      <!-- breadcrumb -->
+      <nav class="w-full mb-3 flex flex-wrap items-center justify-start gap-1.5 text-[11px] text-neutral-500 dark:text-neutral-400" aria-label="Breadcrumb">
+        <a routerLink="/" class="transition hover:text-gold-600 dark:hover:text-gold-400">
+          <i class="fas fa-house-chimney mr-1"></i>Home
+        </a>
+        <i class="fas fa-chevron-right text-[9px] opacity-50"></i>
+        <span class="font-medium text-neutral-700 dark:text-neutral-200">Gallery</span>
+      </nav>
+
+      <span class="inline-flex items-center gap-2 rounded-full bg-gold-500/10 px-3 py-1 text-[11px] font-bold uppercase tracking-[0.18em] text-gold-700 dark:text-gold-300">
+        <i class="fas fa-images text-[10px]"></i>Gallery
+      </span>
+
+      <h1 class="mt-2.5 font-display text-2xl font-extrabold leading-[1.15] tracking-tight sm:text-3xl lg:text-4xl">
+        <span class="bg-gradient-brand bg-clip-text text-transparent">Explore</span>
+        <span class="text-neutral-900 dark:text-white"> Our Gallery</span>
+      </h1>
+      <p class="mt-2 max-w-5xl text-[13px] leading-relaxed text-neutral-600 dark:text-neutral-300">
+        Discover moments from our classrooms, events, and student achievements that showcase the vibrant learning community at {{ branding.siteName() }}.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     STICKY FILTER BAR
+============================================================ -->
+<div class="sticky top-[64px] z-30 border-b border-stone-200/70 bg-stone-50/90 backdrop-blur-md dark:border-white/5 dark:bg-neutral-950/90 lg:top-[76px]">
+  <div class="mx-auto flex max-w-7xl items-center gap-2 overflow-x-auto px-4 py-2.5 sm:px-6 lg:px-8 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    @for (category of categories(); track 'gallery-category-' + category + '-' + $index) {
+      <button
+        (click)="setCategory(category)"
+        class="flex-none inline-flex items-center gap-1.5 rounded-full border px-4 py-1.5 text-xs font-semibold transition-all duration-200"
+        [class.border-gold-500]="selectedCategory() === category"
+        [class.bg-gold-500]="selectedCategory() === category"
+        [class.text-white]="selectedCategory() === category"
+        [class.shadow-md]="selectedCategory() === category"
+        [class.border-stone-200]="selectedCategory() !== category"
+        [class.bg-white]="selectedCategory() !== category"
+        [class.text-neutral-600]="selectedCategory() !== category"
+        [class.dark:border-white/10]="selectedCategory() !== category"
+        [class.dark:bg-neutral-800]="selectedCategory() !== category"
+        [class.dark:text-neutral-300]="selectedCategory() !== category"
+      >
+        <i [class]="getEmoji(category) + ' text-[10px]'"></i>{{ category }}
+        @if (selectedCategory() === category && category !== 'All') {
+          <span class="ml-0.5 rounded-full bg-white/25 px-1.5 py-0 text-[10px] font-bold leading-4">{{ filteredItems().length }}</span>
+        }
+      </button>
+    }
+  </div>
+</div>
+
+<!-- ============================================================
+     GALLERY BODY
+============================================================ -->
+<section class="min-h-[60vh] bg-stone-50 py-8 dark:bg-neutral-950">
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+
+    <!-- ── Loading skeleton ── -->
+    @if (loading()) {
+      <div class="columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">
+        @for (sk of [1,2,3,4,5,6,7,8,9,10,11,12]; track 'gallery-skeleton-' + sk) {
+          <div class="mb-3 break-inside-avoid overflow-hidden rounded-xl bg-stone-200 dark:bg-neutral-800 animate-pulse"
+               [style.height.px]="80 + (sk % 4) * 40"></div>
+        }
+      </div>
+
+    <!-- ── Error state ── -->
+    } @else if (errorMessage()) {
+      <div class="flex flex-col items-center justify-center gap-3 py-24 text-center">
+        <div class="grid h-16 w-16 place-items-center rounded-2xl bg-red-50 dark:bg-red-900/20">
+          <i class="fas fa-triangle-exclamation text-2xl text-red-400"></i>
+        </div>
+        <p class="text-base font-semibold text-neutral-800 dark:text-neutral-200">Failed to load gallery</p>
+        <p class="text-sm text-neutral-500">{{ errorMessage() }}</p>
+      </div>
+
+    } @else {
+
+      <!-- ── Masonry grid ── -->
+      @if (filteredItems().length > 0) {
+        <div class="columns-2 gap-3 sm:columns-3 lg:columns-4 xl:columns-5">
+          @for (item of filteredItems(); track item._id; let i = $index) {
+            <div
+              class="group relative mb-3 break-inside-avoid cursor-pointer overflow-hidden rounded-xl shadow-sm ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-0.5 hover:shadow-lg hover:ring-gold-500/40 dark:ring-white/5 dark:hover:ring-gold-500/30"
+              (click)="openLightbox(i)"
+            >
+              <!-- image -->
+              @if (item.image) {
+                <img
+                  [src]="api.getImageUrl(item.image)"
+                  [alt]="item.title"
+                  loading="lazy"
+                  width="400" height="300"
+                  class="block w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                  (error)="api.handleImageError($event)"
+                />
+              } @else {
+                <div class="flex aspect-square w-full items-center justify-center bg-linear-to-br from-gold-50 to-amber-100 dark:from-neutral-800 dark:to-neutral-700">
+                  <i class="fas fa-images text-4xl text-gold-400/60"></i>
+                </div>
+              }
+
+              <!-- hover overlay -->
+              <div class="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/75 via-black/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+                <div class="p-3">
+                  <p class="line-clamp-1 text-[12px] font-bold leading-tight text-white">{{ item.title }}</p>
+                  @if (item.description) {
+                    <div class="mt-0.5 line-clamp-1 text-[10px] text-white/70" [innerHTML]="api.getSafeHtml(item.description || '')"></div>
+                  }
+                </div>
+                <!-- zoom badge -->
+                <div class="absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/15 backdrop-blur-sm ring-1 ring-white/20">
+                  <i class="fas fa-expand text-[10px] text-white"></i>
+                </div>
+              </div>
+            </div>
+          }
+        </div>
+
+      <!-- ── Empty state ── -->
+      } @else {
+        <div class="flex flex-col items-center justify-center gap-3 py-24 text-center">
+          <div class="grid h-16 w-16 place-items-center rounded-2xl bg-gold-50 dark:bg-gold-900/10">
+            <i class="fas fa-camera text-2xl text-gold-400"></i>
+          </div>
+          <p class="text-base font-semibold text-neutral-700 dark:text-neutral-300">No images in this category</p>
+          <button (click)="setCategory('All')" class="rounded-full bg-gold-500 px-4 py-1.5 text-xs font-bold text-white transition hover:bg-gold-600">
+            View All
+          </button>
+        </div>
+      }
+
+    }
+  </div>
+</section>
+
+<!-- ============================================================
+     LIGHTBOX
+============================================================ -->
+@if (lightboxOpen()) {
+  <div
+    class="fixed inset-0 z-[60] flex items-center justify-center bg-black/95 backdrop-blur-sm"
+    (click)="closeLightbox()"
+  >
+    <!-- counter badge -->
+    <div class="absolute left-1/2 top-4 -translate-x-1/2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-white/80 backdrop-blur-sm ring-1 ring-white/10">
+      {{ currentIndex() + 1 }} / {{ filteredItems().length }}
+    </div>
+
+    <!-- close -->
+    <button
+      (click)="closeLightbox()"
+      class="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-gold-500 hover:ring-gold-500"
+    >
+      <i class="fas fa-times text-sm"></i>
+    </button>
+
+    <!-- image panel -->
+    <div class="relative mx-auto flex max-h-[85vh] max-w-5xl w-full flex-col items-center px-16" (click)="$event.stopPropagation()">
+      @if (filteredItems()[currentIndex()].image) {
+        <img
+          [src]="api.getImageUrl(filteredItems()[currentIndex()].image)"
+          [alt]="filteredItems()[currentIndex()].title"
+          width="1000" height="700"
+          class="max-h-[75vh] w-auto rounded-xl object-contain shadow-2xl ring-1 ring-white/10"
+          (error)="api.handleImageError($event)"
+        />
+      } @else {
+        <div class="flex aspect-video w-full items-center justify-center rounded-xl bg-neutral-800">
+          <i class="fas fa-images text-5xl text-gold-400/50"></i>
+        </div>
+      }
+
+      <!-- caption -->
+      <div class="mt-4 text-center">
+        <p class="text-sm font-semibold text-white">{{ filteredItems()[currentIndex()].title }}</p>
+        @if (filteredItems()[currentIndex()].description) {
+          <div class="mt-1 text-xs text-neutral-400" [innerHTML]="api.getSafeHtml(filteredItems()[currentIndex()].description || '')"></div>
+        }
+      </div>
+    </div>
+
+    <!-- prev / next -->
+    @if (filteredItems().length > 1) {
+      <button
+        (click)="prevImage($event)"
+        class="absolute left-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-gold-500 hover:ring-gold-500 sm:left-5 sm:h-12 sm:w-12"
+      >
+        <i class="fas fa-chevron-left text-sm sm:text-base"></i>
+      </button>
+      <button
+        (click)="nextImage($event)"
+        class="absolute right-3 top-1/2 -translate-y-1/2 grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition hover:bg-gold-500 hover:ring-gold-500 sm:right-5 sm:h-12 sm:w-12"
+      >
+        <i class="fas fa-chevron-right text-sm sm:text-base"></i>
+      </button>
+    }
+  </div>
+}

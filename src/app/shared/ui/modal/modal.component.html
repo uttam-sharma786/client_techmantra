@@ -1,0 +1,57 @@
+@if (isOpen()) {
+  <div
+    class="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-6"
+    role="dialog"
+    aria-modal="true"
+  >
+    <button
+      type="button"
+      class="absolute inset-0 bg-neutral-950/70 backdrop-blur-md animate-fade-in"
+      aria-label="Close"
+      (click)="close()"
+    ></button>
+
+    <div
+      class="relative w-full overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl animate-scale-in dark:border-white/10 dark:bg-neutral-900"
+      [class.max-w-md]="size() === 'sm'"
+      [class.max-w-lg]="size() === 'md'"
+      [class.max-w-2xl]="size() === 'lg'"
+      [class.max-w-4xl]="size() === 'xl'"
+    >
+      @if (title() || icon()) {
+        <header class="relative overflow-hidden bg-linear-to-br from-neutral-900 via-neutral-800 to-neutral-900 px-6 py-5 text-white dark:from-neutral-950 dark:via-neutral-900 dark:to-neutral-950">
+          <div class="absolute inset-0 bg-mesh-dark opacity-70"></div>
+          <div class="absolute -right-8 -top-8 h-24 w-24 animate-[shapeMorph_14s_ease-in-out_infinite] bg-white/10 blur-2xl"></div>
+          <div class="relative flex items-start gap-3">
+            @if (icon()) {
+              <span class="grid h-10 w-10 flex-none place-items-center rounded-2xl bg-white text-neutral-950 shadow-soft">
+                <i class="fas {{ icon() }} text-base"></i>
+              </span>
+            }
+            <div class="min-w-0 flex-1">
+              @if (title()) {
+                <h3 class="font-display text-lg font-extrabold leading-tight">{{ title() }}</h3>
+              }
+              @if (subtitle()) {
+                <p class="mt-0.5 text-xs leading-relaxed text-neutral-300">{{ subtitle() }}</p>
+              }
+            </div>
+          </div>
+        </header>
+      }
+
+      <button
+        type="button"
+        (click)="close()"
+        class="absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/15 text-white backdrop-blur transition hover:bg-white/25"
+        aria-label="Close dialog"
+      >
+        <i class="fas fa-xmark text-sm"></i>
+      </button>
+
+      <div class="max-h-[80vh] overflow-y-auto">
+        <ng-content />
+      </div>
+    </div>
+  </div>
+}

@@ -1,0 +1,284 @@
+@if (loading()) {
+<section class="grid min-h-[60vh] place-items-center bg-white dark:bg-neutral-950">
+  <div class="text-center">
+    <div class="mx-auto h-12 w-12 animate-spin rounded-full border-2 border-gold-500/30 border-t-gold-500"></div>
+    <p class="mt-4 text-sm font-semibold text-neutral-600 dark:text-neutral-300">Loading service details…</p>
+  </div>
+</section>
+} @else if (error()) {
+<section class="grid min-h-[60vh] place-items-center bg-white px-4 dark:bg-neutral-950">
+  <div class="max-w-md text-center">
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-red-500/10 text-red-600">
+      <i class="fas fa-triangle-exclamation text-2xl"></i>
+    </div>
+    <h2 class="mt-4 font-display text-2xl font-bold text-neutral-900 dark:text-white">{{ error() }}</h2>
+    <p class="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Please try again or browse our other services.</p>
+    <a routerLink="/services" [class]="ui.btn.primary + ' mt-6 inline-flex'">View all services</a>
+  </div>
+</section>
+} @else if (service(); as s) {
+
+<!-- HERO SECTION WITH BACKGROUND IMAGE (Tight, Clean & Centered) -->
+<section
+  class="relative isolate overflow-hidden border-b border-stone-200 bg-neutral-950 text-white dark:border-white/10 py-8 sm:py-10 lg:py-12">
+  <!-- Service Background Image with Clean Dark Gradient Overlays -->
+  @if (api.getPageImageUrl(s)) {
+  <div class="absolute inset-0 -z-30 overflow-hidden">
+    <img [src]="api.getPageImageUrl(s)" [alt]="s.title"
+      class="h-full w-full object-cover object-center filter brightness-[0.65] scale-105"
+      (error)="api.handleImageError($event)" />
+    <!-- Clean dark gradient overlays for crystal-clear text readability -->
+    <div class="absolute inset-0 bg-linear-to-b from-neutral-950/85 via-neutral-950/70 to-neutral-950/90"></div>
+    <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_20%,rgba(10,10,10,0.85)_100%)]">
+    </div>
+  </div>
+  } @else {
+  <div class="absolute inset-0 -z-30 bg-neutral-950"></div>
+  }
+
+  <!-- Breadcrumb — flush with the page's standard container edge -->
+  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <nav class="mb-3 flex flex-wrap items-center justify-start gap-1.5 text-xs text-white/60" aria-label="Breadcrumb">
+      <a routerLink="/" class="inline-flex items-center gap-1 transition hover:text-gold-400">
+        <i class="fas fa-house text-[10px]"></i> Home
+      </a>
+      <i class="fas fa-chevron-right text-[8px] text-white/30"></i>
+      <a routerLink="/services" class="transition hover:text-gold-400">Services</a>
+      <i class="fas fa-chevron-right text-[8px] text-white/30"></i>
+      <span class="font-medium text-white/90 truncate max-w-xs sm:max-w-md">{{ s.title }}</span>
+    </nav>
+  </div>
+
+  <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center flex flex-col items-center">
+
+    <!-- Category Pill -->
+    <span
+      class="inline-flex items-center gap-1.5 rounded-full border border-gold-500/40 bg-gold-500/15 px-3 py-0.5 text-[11px] font-bold uppercase tracking-wider text-gold-300 backdrop-blur-md">
+      <i class="fas fa-briefcase text-[10px]"></i> {{ api.getCategoryName(s.catId, categoryMap()) || 'Service' }}
+    </span>
+
+    <!-- Title -->
+    <h1
+      class="mt-3 font-display text-2xl font-black tracking-tight text-white sm:text-3xl lg:text-4xl leading-tight max-w-4xl">
+      {{ s.title }}
+    </h1>
+
+    <!-- Subtitle -->
+    @if (s.subtitle) {
+    <p class="mt-2 max-w-3xl text-xs sm:text-sm font-medium text-gold-300 leading-relaxed">{{ s.subtitle }}</p>
+    }
+
+    <!-- Short Description -->
+    @if (s.shortDesc) {
+    <p class="mt-2 max-w-3xl text-xs sm:text-sm font-medium text-neutral-200 leading-relaxed">{{ s.shortDesc }}</p>
+    }
+
+    <!-- Feature highlights (if any) -->
+    @if ((s.highlights || s.features || []).length > 0) {
+    <ul class="mt-3.5 flex flex-wrap items-center justify-center gap-2 max-w-3xl">
+      @for (h of (s.highlights || s.features || []).slice(0, 4); track $index) {
+      <li
+        class="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-black/40 px-2.5 py-1 text-[11px] text-neutral-200 backdrop-blur-sm">
+        <i class="fas fa-circle-check text-emerald-400 text-[10px]"></i>{{ h }}
+      </li>
+      }
+    </ul>
+    }
+
+    <!-- Action Buttons -->
+    <div class="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+      <button type="button" (click)="openLeadForm()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl bg-gold-500 px-6 py-2.5 text-xs sm:text-sm font-bold text-neutral-950 shadow-brand transition hover:-translate-y-0.5 hover:bg-gold-400 hover:shadow-brand-lg">
+        <i class="fas fa-paper-plane text-xs"></i> Get a Quote
+        <i class="fas fa-arrow-right text-xs"></i>
+      </button>
+
+      @if (branding.primaryPhone(); as phone) {
+      <a [href]="branding.telHref()"
+        class="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20">
+        <i class="fas fa-phone-volume text-gold-400 text-xs"></i> {{ phone }}
+      </a>
+      }
+    </div>
+  </div>
+</section>
+
+<!-- MAIN DETAILS + SIDEBAR (Tight & Compact) -->
+<section class="bg-stone-50 py-6 sm:py-8 dark:bg-neutral-950">
+  <div [class]="ui.section.container">
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8">
+
+      <!-- Left Column: Content Sections -->
+      <div class="min-w-0 space-y-5">
+        <!-- About Service Card -->
+        <div [class]="ui.card.base + ' p-5 sm:p-6'">
+          <div class="flex items-center gap-2 border-b border-stone-100 pb-3 dark:border-white/10">
+            <span class="grid h-8 w-8 place-items-center rounded-lg bg-gold-500/15 text-gold-600 dark:text-gold-400">
+              <i class="fas fa-circle-info text-sm"></i>
+            </span>
+            <h2 class="font-display text-base sm:text-lg font-bold text-neutral-900 dark:text-white">About this service
+            </h2>
+          </div>
+
+          @if (s.content || s.desc) {
+          <div class="prose prose-neutral mt-4 max-w-none text-[13px] leading-relaxed dark:prose-invert"
+            [innerHTML]="api.getSafeHtml(api.getPageContent(s))"></div>
+          } @else {
+          <p class="mt-4 text-xs sm:text-sm text-neutral-600 dark:text-neutral-300 leading-relaxed">{{ s.shortDesc ||
+            'Comprehensive solutions tailored to your business and learning requirements.' }}</p>
+          }
+        </div>
+
+        <!-- Related Offerings / Sub Services -->
+        @if (subServices().length > 0) {
+        <div [class]="ui.card.base + ' p-5 sm:p-6'">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-3 dark:border-white/10">
+            <div>
+              <h2 class="font-display text-base sm:text-lg font-bold text-neutral-900 dark:text-white">Related Offerings
+              </h2>
+              <p class="text-[11px] text-neutral-500 dark:text-neutral-400">More in this category</p>
+            </div>
+            <span
+              class="rounded-full bg-gold-500/15 px-2.5 py-0.5 text-[10px] font-bold text-gold-600 dark:text-gold-400">
+              {{ subServices().length }} Available
+            </span>
+          </div>
+
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            @for (sub of subServices(); track sub._id) {
+            <a [routerLink]="['/services', sub.slug]"
+              [class]="ui.card.compact + ' block p-3 transition hover:border-gold-500/50 hover:shadow-sm'">
+              <div class="flex items-start gap-3">
+                <div
+                  class="h-12 w-12 flex-shrink-0 overflow-hidden rounded-lg bg-linear-to-br from-gold-100 to-amber-100 dark:from-gold-900/30 dark:to-neutral-800">
+                  @if (api.getPageImageUrl(sub)) {
+                  <img [src]="api.getPageImageUrl(sub)" [alt]="sub.title" width="48" height="48"
+                    class="h-full w-full object-cover" (error)="api.handleImageError($event)" />
+                  } @else {
+                  <div class="grid h-full w-full place-items-center text-base text-gold-600 dark:text-gold-400"><i
+                      class="fas fa-layer-group"></i></div>
+                  }
+                </div>
+                <div class="min-w-0 flex-1">
+                  <p class="text-xs font-bold text-neutral-900 line-clamp-1 dark:text-white">{{ sub.title }}</p>
+                  <p class="mt-0.5 line-clamp-2 text-[11px] text-neutral-500 dark:text-neutral-400">{{ sub.shortDesc ||
+                    sub.subtitle }}</p>
+                </div>
+              </div>
+            </a>
+            }
+          </div>
+        </div>
+        }
+
+        <!-- Industries We Serve -->
+        @if (s.industries && s.industries.length > 0) {
+        <div [class]="ui.card.base + ' p-5 sm:p-6'">
+          <h2 class="font-display text-base font-bold text-neutral-900 dark:text-white">Industries we serve</h2>
+          <div class="mt-3 flex flex-wrap gap-2">
+            @for (industry of s.industries; track $index) {
+            <span
+              class="inline-flex items-center gap-1.5 rounded-lg border border-stone-200 bg-stone-100/80 px-2.5 py-1 text-xs font-semibold text-neutral-800 dark:border-white/10 dark:bg-white/10 dark:text-neutral-200">
+              <i class="fas fa-building text-[10px] text-gold-600 dark:text-gold-400"></i>{{ industry }}
+            </span>
+            }
+          </div>
+        </div>
+        }
+      </div>
+
+      <!-- Right Column: Sidebar Actions -->
+      <aside class="space-y-4 lg:sticky lg:top-[92px] lg:self-start">
+        <div [class]="ui.card.base + ' overflow-hidden'">
+          <div
+            class="border-b border-stone-100 bg-linear-to-br from-neutral-900 to-neutral-800 px-4 py-3.5 text-white dark:border-white/10 dark:from-neutral-900 dark:to-neutral-950">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-gold-400">Quick Assistance</span>
+            <h3 class="mt-0.5 font-display text-sm font-bold">Request a Consultation</h3>
+            <p class="mt-0.5 text-[11px] text-neutral-300">Speak with our specialist team today.</p>
+          </div>
+
+          <div class="space-y-2.5 p-4">
+            <button type="button" (click)="openLeadForm()"
+              [class]="ui.btn.primary + ' w-full justify-center text-xs sm:text-sm'">
+              <i class="fas fa-paper-plane text-xs"></i> Request Quote
+            </button>
+
+            @if (branding.primaryPhone(); as phone) {
+            <a [href]="branding.telHref()"
+              [class]="ui.btn.secondary + ' w-full justify-center text-xs sm:text-sm'">
+              <i class="fas fa-phone text-xs"></i> Call Us Directly
+            </a>
+            }
+
+            <!-- Highlights list -->
+            <div
+              class="mt-3.5 rounded-xl border border-stone-100 bg-stone-50/80 p-3 dark:border-white/5 dark:bg-white/[0.02]">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">Why
+                choose us</p>
+              <ul class="mt-2 space-y-1.5 text-xs text-neutral-700 dark:text-neutral-300">
+                <li class="flex items-center gap-2"><i class="fas fa-circle-check text-[11px] text-emerald-500"></i>
+                  Tailored Solutions</li>
+                <li class="flex items-center gap-2"><i class="fas fa-circle-check text-[11px] text-emerald-500"></i>
+                  Certified Industry Experts</li>
+                <li class="flex items-center gap-2"><i class="fas fa-circle-check text-[11px] text-emerald-500"></i>
+                  End-to-End Support</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+<!-- RELATED SERVICES SECTION -->
+@if (relatedServices().length > 0) {
+<section class="border-t border-stone-200 bg-white py-8 dark:border-white/5 dark:bg-neutral-900 sm:py-10">
+  <div [class]="ui.section.container">
+    <div class="mb-5 text-center lg:text-left">
+      <p [class]="ui.text.eyebrow">Explore More</p>
+      <h2 [class]="ui.text.titleSm">Other Services You May Like</h2>
+    </div>
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      @for (related of relatedServices(); track related._id) {
+      <a [routerLink]="['/services', related.slug]" [class]="ui.card.interactive + ' overflow-hidden p-0'">
+        <div
+          class="aspect-video w-full overflow-hidden bg-linear-to-br from-gold-100/80 to-amber-100/80 dark:from-gold-950/40 dark:to-neutral-900">
+          @if (api.getPageImageUrl(related)) {
+          <img [src]="api.getPageImageUrl(related)" [alt]="related.title" width="320" height="180"
+            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+            (error)="api.handleImageError($event)" />
+          } @else {
+          <div class="grid h-full w-full place-items-center text-gold-600 dark:text-gold-400"><i
+              class="fas fa-briefcase text-3xl"></i></div>
+          }
+        </div>
+        <div class="p-3.5">
+          <h3 class="font-display text-sm font-semibold text-neutral-900 line-clamp-1 dark:text-white">{{ related.title
+            }}</h3>
+          <p class="mt-1 line-clamp-2 text-[11px] text-neutral-600 dark:text-neutral-400">{{ related.shortDesc ||
+            related.subtitle }}</p>
+          <span class="mt-2.5 inline-flex items-center gap-1 text-[11px] font-bold text-gold-600 dark:text-gold-400">
+            Learn more <i class="fas fa-arrow-right text-[9px] transition group-hover:translate-x-1"></i>
+          </span>
+        </div>
+      </a>
+      }
+    </div>
+  </div>
+</section>
+}
+
+} @else {
+<section class="grid min-h-[50vh] place-items-center px-4">
+  <div class="text-center">
+    <div class="mx-auto grid h-14 w-14 place-items-center rounded-full bg-stone-100 text-2xl dark:bg-white/10">🛠️</div>
+    <h2 class="mt-4 font-display text-xl font-semibold text-neutral-900 dark:text-white">Service not found</h2>
+    <a routerLink="/services" [class]="ui.btn.primary + ' mt-4 inline-flex'">Back to services</a>
+  </div>
+</section>
+}
+
+<app-lead-form [courseTitle]="service()?.title || ''" [courseSlug]="service()?.slug || ''" context="service" [isOpen]="showLeadForm()"
+  (closed)="showLeadForm.set(false)" source="service-detail" />

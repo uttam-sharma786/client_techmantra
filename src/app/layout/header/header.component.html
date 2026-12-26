@@ -1,0 +1,744 @@
+<div class="isolate">
+
+<!-- Top Strip -->
+
+<div class="hidden border-b border-stone-200/70 bg-stone-50/80 backdrop-blur dark:border-white/5 dark:bg-neutral-950/60 lg:block">
+
+  <div class="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 py-2 text-[11px]">
+
+    <div class="flex items-center gap-5 font-medium text-neutral-600 dark:text-neutral-300">
+
+      <span class="inline-flex items-center gap-2">
+
+        <span class="relative flex h-2 w-2">
+
+          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold-400 opacity-60"></span>
+
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-gold-500"></span>
+
+        </span>
+
+        {{ branding.siteTagline() || branding.siteName() }}
+
+      </span>
+
+      @if (branding.addressShort()) {
+        <span class="hidden items-center gap-1.5 xl:inline-flex">
+
+          <i class="fas fa-map-marker-alt text-gold-500"></i>
+
+          {{ branding.addressShort() }}
+
+        </span>
+      }
+
+    </div>
+
+    <div class="flex items-center gap-5 text-neutral-600 dark:text-neutral-300">
+
+      <a [href]="branding.telHref()" class="inline-flex items-center gap-1.5 font-semibold transition hover:text-gold-600 dark:hover:text-gold-400">
+
+        <i class="fas fa-phone-volume"></i>{{ phone() }}
+
+      </a>
+
+      <span class="hidden h-3 w-px bg-stone-300 dark:bg-white/10 sm:inline"></span>
+
+      <div class="hidden items-center gap-3 sm:flex">
+
+        @if (social().facebook) { <a [href]="social().facebook" target="_blank" rel="noopener" aria-label="Facebook" class="inline-flex h-8 w-8 items-center justify-center transition hover:text-gold-600 dark:hover:text-gold-400"><i class="fab fa-facebook-f"></i></a> }
+
+        @if (social().twitter) { <a [href]="social().twitter" target="_blank" rel="noopener" aria-label="X (Twitter)" class="inline-flex h-8 w-8 items-center justify-center transition hover:text-gold-600 dark:hover:text-gold-400"><i class="fab fa-x-twitter"></i></a> }
+
+        @if (social().instagram) { <a [href]="social().instagram" target="_blank" rel="noopener" aria-label="Instagram" class="inline-flex h-8 w-8 items-center justify-center transition hover:text-gold-600 dark:hover:text-gold-400"><i class="fab fa-instagram"></i></a> }
+
+        @if (social().linkedin) { <a [href]="social().linkedin" target="_blank" rel="noopener" aria-label="LinkedIn" class="inline-flex h-8 w-8 items-center justify-center transition hover:text-gold-600 dark:hover:text-gold-400"><i class="fab fa-linkedin-in"></i></a> }
+
+        @if (social().youtube) { <a [href]="social().youtube" target="_blank" rel="noopener" aria-label="YouTube" class="inline-flex h-8 w-8 items-center justify-center transition hover:text-gold-600 dark:hover:text-gold-400"><i class="fab fa-youtube"></i></a> }
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+
+<!-- Main Header -->
+
+<header
+  class="relative z-[1] border-b backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-300"
+  [ngClass]="
+    isScrolled()
+      ? 'border-stone-900/10 bg-white/90 shadow-[0_6px_24px_-12px_rgba(28,25,23,0.14)] dark:border-white/10 dark:bg-neutral-950/90 dark:shadow-[0_6px_24px_-12px_rgba(0,0,0,0.55)]'
+      : 'border-stone-900/5 bg-white/70 dark:border-white/10 dark:bg-neutral-950/60'
+  "
+>
+
+  <!-- decorative animated polygon strip -->
+
+  <div class="pointer-events-none absolute inset-x-0 top-0 h-[3px] overflow-hidden">
+
+    <div class="h-full w-[200%] animate-[gradientShift_8s_ease-in-out_infinite] bg-linear-to-r from-gold-500 via-amber-300 to-gold-600 bg-[length:200%_200%]"></div>
+
+  </div>
+
+
+
+  <div
+
+    class="mx-auto flex min-h-[52px] max-w-7xl items-center justify-between gap-2 px-3 py-1.5 sm:min-h-[64px] sm:gap-4 sm:px-6 sm:py-0 lg:min-h-[76px] lg:gap-6 lg:px-8"
+
+  >
+
+    <!-- Logo + wordmark: min-w-0 so flex children never overflow viewport -->
+<a
+  [routerLink]="['/']"
+  class="flex min-w-0 max-w-[calc(100%-7.5rem)] shrink items-center gap-2 sm:gap-2.5 md:gap-3 lg:max-w-none"
+  [attr.aria-label]="branding.siteName() + ' Home'"
+>
+  @if (branding.logoSrc(); as logoUrl) {
+    <div class="group relative shrink-0">
+      <div class="absolute inset-0 rounded-2xl  opacity-0  transition  sm:-inset-2"></div>
+      <img
+        [src]="logoUrl"
+        [alt]="branding.siteName()"
+        width="80"
+        height="80"
+        decoding="async"
+        class="relative z-10 h-16 w-auto shrink-0 object-contain transition group-hover:scale-[1.02] sm:h-20 md:h-24"
+      />
+    </div>
+  }
+  <div class="min-w-0 flex-1 leading-[1.12] sm:leading-tight">
+    <p
+      class="font-display text-[clamp(0.8125rem,3.2vw,1.125rem)] font-bold uppercase text-neutral-900 [text-wrap:balance] dark:text-white sm:tracking-[0.04em]"
+    >
+      {{ branding.siteName() }}
+    </p>
+
+    <p
+      class="mt-0.5 max-w-full truncate text-[7px] font-semibold uppercase leading-snug tracking-[0.12em] text-neutral-600 dark:text-neutral-400 sm:text-[9px] md:text-[10px] md:tracking-[0.14em]"
+    >
+      {{ branding.siteTagline() }}
+    </p>
+
+    <p
+      class="mt-1 hidden w-fit max-w-full items-center gap-1 rounded-full bg-gold-500/10 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-gold-700 dark:bg-gold-500/15 dark:text-gold-300 sm:inline-flex sm:px-2 sm:text-[9px] md:tracking-[0.18em]"
+    >
+      <i class="fas fa-certificate shrink-0 text-[8px] sm:text-[9px]"></i>
+      <span class="truncate">ISO 9001:2015</span>
+    </p>
+  </div>
+</a>
+
+
+
+    <!-- Desktop Nav -->
+
+    <nav class="ml-auto hidden items-center gap-0.5 lg:flex xl:gap-1" aria-label="Primary">
+
+      @for (item of navItems(); track $index) {
+
+        <div
+          class="relative"
+          (mouseenter)="item.hasSubmenu ? openDesktopDropdown(item.label, item) : null"
+          (mouseleave)="closeDesktopDropdown(item.label)"
+        >
+
+          @if (item.hasSubmenu) {
+
+            <a
+
+              [routerLink]="item.path"
+
+              [routerLinkActive]="'text-gold-600 dark:text-gold-300'"
+
+              [routerLinkActiveOptions]="{ exact: false }"
+
+              (click)="closeDropdowns()"
+
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold text-neutral-700 transition hover:bg-stone-100 hover:text-neutral-900 dark:text-neutral-200 dark:hover:bg-white/5 dark:hover:text-white xl:px-3 xl:text-[13px]"
+
+            >
+
+              {{ item.label }}
+
+              <i class="fas fa-chevron-down text-[9px] transition-transform duration-200" [class.rotate-180]="activeDesktopMenu() === item.label"></i>
+
+            </a>
+
+          } @else {
+
+            <a
+
+              [routerLink]="item.path"
+
+              [queryParams]="item.queryParams"
+
+              [routerLinkActive]="'text-gold-600 dark:text-gold-300'"
+
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+
+              (click)="closeDropdowns()"
+
+              class="inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1.5 text-[12.5px] font-semibold text-neutral-700 transition hover:bg-stone-100 hover:text-neutral-900 dark:text-neutral-200 dark:hover:bg-white/5 dark:hover:text-white xl:px-3 xl:text-[13px]"
+
+            >
+
+              {{ item.label }}
+
+            </a>
+
+          }
+
+
+
+          <!-- Mega Panel -->
+
+          @if (item.hasSubmenu && item.children?.length) {
+
+            <div
+
+              [class]="(activeDesktopMenu() === item.label ? 'visible translate-y-0 opacity-100 pointer-events-auto' : 'invisible translate-y-2 opacity-0 pointer-events-none') + ' absolute top-full z-40 pt-2 transition-all duration-200 before:absolute before:-top-3 before:left-0 before:right-0 before:h-4 before:content-[\'\'] ' + (item.label === 'Courses' ? 'left-1/2 -translate-x-1/2 w-[min(960px,96vw)]' : 'right-0 w-[min(640px,calc(100vw-2rem))]')"
+
+            >
+
+              @if (item.label === 'Courses') {
+
+                <!-- Standard split: main tracks (left) → sub-courses on hover (right) -->
+
+                <div
+
+                  class="overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xl dark:border-white/10 dark:bg-neutral-900"
+
+                >
+
+                  <div class="flex max-h-[min(420px,72vh)] min-h-[280px]">
+
+                    <div
+
+                      class="w-[min(100%,240px)] shrink-0 overflow-y-auto border-r border-stone-200 bg-stone-50/80 py-1.5 dark:border-white/10 dark:bg-neutral-950/80"
+
+                      role="navigation"
+
+                      aria-label="Course categories"
+
+                    >
+
+                      @for (cat of coursesMegaCategories(item); track $index) {
+
+                        <button
+
+                          type="button"
+
+                          (mouseenter)="selectCoursesMegaCategory(cat)"
+
+                          (focus)="selectCoursesMegaCategory(cat)"
+
+                          class="flex w-full items-center gap-2.5 px-3 py-2 text-left text-[12.5px] font-semibold text-neutral-800 transition hover:bg-white hover:text-gold-700 dark:text-neutral-100 dark:hover:bg-white/10 dark:hover:text-gold-300"
+
+                          [class.bg-white]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.text-gold-700]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.dark:bg-white/10]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.dark:text-gold-300]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.ring-1]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.ring-gold-500/25]="activeCoursesMegaCategory()?.label === cat.label"
+
+                          [class.ring-inset]="activeCoursesMegaCategory()?.label === cat.label"
+
+                        >
+
+                          <span class="grid h-8 w-8 flex-none place-items-center rounded-lg bg-white text-neutral-700 shadow-sm ring-1 ring-stone-200 dark:bg-neutral-900 dark:text-neutral-200 dark:ring-white/10">
+
+                            <i class="fas {{ cat.icon || 'fa-folder' }} text-[11px]"></i>
+
+                          </span>
+
+                          <span class="min-w-0 flex-1 leading-snug">{{ cat.label }}</span>
+
+                          <i class="fas fa-chevron-right ml-auto text-[9px] text-neutral-400 opacity-80"></i>
+
+                        </button>
+
+                      }
+
+                    </div>
+
+                    <div class="min-w-0 flex-1 overflow-y-auto p-3" role="region" aria-label="Courses in selected category">
+
+                      @if (activeCoursesMegaCategory(); as megaCat) {
+
+                        <p class="mb-2.5 text-[10.5px] font-bold uppercase tracking-wider text-neutral-500 dark:text-neutral-400">
+
+                          {{ megaCat.label }}
+
+                        </p>
+
+                        <ul class="grid gap-0.5 sm:grid-cols-2">
+
+                          @for (course of megaCat.children ?? []; track course.label + '-' + $index) {
+
+                            <li>
+
+                              <a
+
+                                [routerLink]="course.path"
+
+                                [queryParams]="course.queryParams"
+
+                                (click)="closeDropdowns()"
+
+                                class="group/course flex items-start gap-2 rounded-lg px-2.5 py-2 text-[12.5px] font-semibold text-neutral-800 transition hover:bg-gold-500/10 hover:text-gold-800 dark:text-neutral-100 dark:hover:bg-gold-500/15 dark:hover:text-gold-200"
+
+                                [class.bg-gold-50]="course.highlight"
+
+                                [class.dark:bg-gold-500/15]="course.highlight"
+
+                                [class.text-gold-700]="course.highlight"
+
+                                [class.dark:text-gold-300]="course.highlight"
+
+                              >
+
+                                <i class="fas {{ course.icon || 'fa-book' }} mt-0.5 text-[10px] text-gold-600 dark:text-gold-400"></i>
+
+                                <span class="min-w-0 leading-snug">{{ course.label }}</span>
+
+                              </a>
+
+                            </li>
+
+                          }
+
+                        </ul>
+
+                      } @else {
+
+                        <p class="py-6 text-center text-[13px] text-neutral-500 dark:text-neutral-400">Hover a category to see courses.</p>
+
+                      }
+
+                    </div>
+
+                  </div>
+
+                  @for (footer of item.children; track 'mega-foot-' + $index) {
+
+                    @if (footer.highlight) {
+
+                      <div class="border-t border-stone-200 bg-stone-50/90 px-3 py-2.5 dark:border-white/10 dark:bg-neutral-950/90">
+
+                        <a
+
+                          [routerLink]="footer.path"
+
+                          [queryParams]="footer.queryParams"
+
+                          (click)="closeDropdowns()"
+
+                          class="inline-flex items-center gap-2 text-[12.5px] font-bold text-gold-700 hover:text-gold-600 dark:text-gold-300 dark:hover:text-gold-200"
+
+                        >
+
+                          <i class="fas {{ footer.icon || 'fa-arrow-right' }} text-[11px]"></i>
+
+                          {{ footer.label }}
+
+                        </a>
+
+                      </div>
+
+                    }
+
+                  }
+
+                </div>
+
+              } @else {
+
+                <div class="overflow-hidden rounded-3xl border border-stone-200 bg-white shadow-2xl dark:border-white/10 dark:bg-neutral-900">
+
+                  <div class="grid grid-cols-12 gap-0">
+
+                    <div class="relative col-span-4 hidden overflow-hidden bg-linear-to-br from-neutral-900 via-neutral-800 to-neutral-900 p-6 text-white md:block">
+
+                      <div class="absolute inset-0 bg-mesh-dark opacity-70"></div>
+
+                      <div class="absolute -right-10 -top-10 h-40 w-40 animate-[shapeMorph_14s_ease-in-out_infinite] bg-gold-500/30 blur-2xl"></div>
+
+                      <div class="relative space-y-3">
+
+                        <span class="inline-flex items-center gap-1 rounded-full bg-gold-500/20 px-2.5 py-1 text-[10px] font-bold uppercase tracking-widest text-gold-300">{{ item.label }}</span>
+
+                        <h3 class="font-display text-2xl font-bold leading-tight">{{ item.label === 'Services' ? 'Expert Services & Solutions' : 'Industry-aligned ' + (item.label | lowercase) }}</h3>
+
+                        <p class="text-xs leading-relaxed text-neutral-300">{{ item.label === 'Services' ? 'Professional CAD modeling, product design, engineering & corporate consulting.' : 'Real projects. Real mentors. Job-ready outcomes — designed for India\'s most ambitious learners.' }}</p>
+
+                        <a [routerLink]="item.path" (click)="closeDropdowns()" class="mt-2 inline-flex items-center gap-2 rounded-full bg-gold-500 px-3.5 py-2 text-xs font-bold text-neutral-950 transition hover:bg-gold-400">
+
+                          Explore {{ item.label }}
+
+                          <i class="fas fa-arrow-right text-[10px]"></i>
+
+                        </a>
+
+                      </div>
+
+                    </div>
+
+                    <div class="col-span-12 md:col-span-8">
+
+                      <ul class="grid grid-cols-1 gap-1 p-4 sm:grid-cols-2">
+
+                        @for (child of item.children; track child.label + '-nav-' + $index) {
+
+                          <li>
+
+                            <a
+
+                              [routerLink]="child.path"
+
+                              [queryParams]="child.queryParams"
+
+                              (click)="closeDropdowns()"
+
+                              class="group/item flex items-start gap-3 rounded-xl p-3 transition hover:bg-stone-100 dark:hover:bg-white/5"
+
+                              [class.bg-gold-50]="child.highlight"
+
+                              [class.dark:bg-gold-500/10]="child.highlight"
+
+                            >
+
+                              <span class="grid h-9 w-9 flex-none place-items-center rounded-lg bg-stone-100 text-neutral-700 transition group-hover/item:bg-gold-500 group-hover/item:text-white dark:bg-white/5 dark:text-neutral-200">
+
+                                <i class="fas {{ child.icon || 'fa-concierge-bell' }} text-xs"></i>
+
+                              </span>
+
+                              <span class="min-w-0 flex-1">
+
+                                <span class="block truncate text-[13px] font-semibold text-neutral-900 group-hover/item:text-gold-700 dark:text-white dark:group-hover/item:text-gold-300">{{ child.label }}</span>
+
+                                <span class="mt-0.5 block text-[11px] text-neutral-500 dark:text-neutral-400">{{ child.highlight ? 'View all ' + (item.label | lowercase) : (item.label === 'Services' ? 'View service details →' : 'Explore curriculum →') }}</span>
+
+                              </span>
+
+                            </a>
+
+                          </li>
+
+                        }
+
+                      </ul>
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              }
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+    </nav>
+
+
+
+    <!-- Right CTA -->
+
+    <div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+
+      <button
+
+        type="button"
+
+        (click)="toggleTheme()"
+
+        class="grid h-10 w-10 place-items-center rounded-full border border-stone-200 bg-white/60 text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:border-gold-400 dark:hover:text-gold-300"
+
+        [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+
+      >
+
+        @if (theme() === 'dark') {
+
+          <i class="fas fa-sun text-xs"></i>
+
+        } @else {
+
+          <i class="fas fa-moon text-xs"></i>
+
+        }
+
+      </button>
+
+      <a [routerLink]="['/registration']" class="hidden md:inline-flex" aria-label="Apply for a course">
+
+        <span class="group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gold-500 px-3 py-1.5 text-[12px] font-semibold text-white shadow-sm ring-1 ring-gold-600/25 transition hover:bg-gold-400 md:text-[12.5px] dark:bg-gold-500 dark:text-neutral-950 dark:ring-gold-400/30 dark:hover:bg-gold-400">
+
+          <span class="absolute inset-0 -translate-x-full bg-linear-to-r from-transparent via-white/35 to-transparent transition-transform duration-700 group-hover:translate-x-full"></span>
+
+          <i class="fas fa-graduation-cap text-[11px]"></i>
+
+          Apply
+
+        </span>
+
+      </a>
+
+      <button
+
+        type="button"
+
+        (click)="toggleMobileMenu()"
+
+        class="grid h-10 w-10 place-items-center rounded-full border border-stone-200 bg-white text-neutral-700 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:bg-white/5 dark:text-neutral-200 dark:hover:border-gold-400 lg:hidden"
+
+        aria-label="Toggle menu"
+
+        [attr.aria-expanded]="mobileMenuOpen()"
+
+      >
+
+        @if (mobileMenuOpen()) {
+
+          <i class="fas fa-xmark"></i>
+
+        } @else {
+
+          <i class="fas fa-bars"></i>
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+</header>
+
+</div>
+
+<!-- Mobile Drawer · rendered OUTSIDE the sticky header to avoid z-index/clipping bugs -->
+
+@if (mobileMenuOpen()) {
+
+  <div class="fixed inset-0 z-[90] lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+
+    <button type="button" class="absolute inset-0 bg-neutral-950/70 backdrop-blur-sm animate-fade-in" aria-label="Close menu" (click)="closeMobileMenu()"></button>
+
+    <aside class="absolute right-0 top-0 flex h-full w-[88%] max-w-sm flex-col overflow-hidden bg-white shadow-2xl animate-slide-in-right dark:bg-neutral-950">
+
+      <!-- Drawer header -->
+
+      <div class="flex items-center justify-between gap-2 border-b border-stone-200 bg-linear-to-br from-neutral-900 via-neutral-800 to-neutral-900 px-3 py-2.5 text-white dark:border-white/10 sm:gap-3 sm:px-4 sm:py-3">
+
+        <a
+
+          [routerLink]="['/']"
+
+          (click)="closeMobileMenu()"
+
+          class="flex min-w-0 flex-1 items-center gap-2"
+          [attr.aria-label]="branding.siteName() + ' Home'"
+        >
+          @if (branding.logoSrc(); as mLogo) {
+            <img
+              [src]="mLogo"
+              [alt]="branding.siteName()"
+              width="56"
+              height="56"
+              decoding="async"
+              class="h-14 w-auto shrink-0 object-contain sm:h-16"
+            />
+          }
+          <div class="min-w-0 leading-[1.1]">
+            <p class="font-display text-[clamp(0.875rem,3.5vw,1rem)] font-bold uppercase tracking-[0.03em] text-white">
+              {{ branding.siteName() }}
+            </p>
+
+            <p class="mt-0.5 truncate text-[7px] font-semibold uppercase tracking-[0.12em] text-neutral-300">
+              {{ branding.siteTagline() }}
+            </p>
+
+            <p class="mt-1 inline-flex max-w-full items-center gap-1 rounded-full bg-gold-500/20 px-1.5 py-0.5 text-[8px] font-bold uppercase tracking-[0.14em] text-gold-300">
+
+              <i class="fas fa-certificate shrink-0 text-[8px]"></i>
+
+              <span class="truncate">ISO 9001:2015</span>
+
+            </p>
+
+          </div>
+
+        </a>
+
+        <button type="button" (click)="closeMobileMenu()" class="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white transition hover:bg-white/20" aria-label="Close menu">
+
+          <i class="fas fa-xmark"></i>
+
+        </button>
+
+      </div>
+
+
+
+      <!-- Quick actions -->
+
+      <div class="flex items-center gap-2 border-b border-stone-200 px-4 py-3 dark:border-white/10">
+
+        <a [routerLink]="['/registration']" (click)="closeMobileMenu()" class="flex flex-1 items-center justify-center gap-2 rounded-xl bg-neutral-900 px-3 py-2.5 text-xs font-bold text-white dark:bg-gold-500 dark:text-neutral-950">
+
+          <i class="fas fa-graduation-cap"></i> Apply Now
+
+        </a>
+
+        <a [href]="branding.telHref()" class="flex flex-1 items-center justify-center gap-2 rounded-xl border border-stone-200 px-3 py-2.5 text-xs font-bold text-neutral-700 dark:border-white/10 dark:text-neutral-200">
+
+          <i class="fas fa-phone-volume"></i> Call
+
+        </a>
+
+        <button type="button" (click)="toggleTheme()" class="grid h-10 w-10 place-items-center rounded-xl border border-stone-200 text-neutral-700 dark:border-white/10 dark:text-neutral-200" [attr.aria-label]="theme() === 'dark' ? 'Switch to light' : 'Switch to dark'">
+
+          @if (theme() === 'dark') { <i class="fas fa-sun text-xs"></i> } @else { <i class="fas fa-moon text-xs"></i> }
+
+        </button>
+
+      </div>
+
+
+
+      <!-- Scrollable nav -->
+
+      <div class="flex-1 overflow-y-auto p-3">
+
+        @for (item of navItems(); track $index) {
+
+          <div>
+
+            <div class="flex items-center justify-between gap-2">
+
+              <a
+
+                [routerLink]="item.path"
+
+                [queryParams]="item.queryParams"
+
+                (click)="closeMobileMenu()"
+
+                class="flex flex-1 items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-semibold text-neutral-800 transition hover:bg-stone-100 dark:text-neutral-100 dark:hover:bg-white/5"
+
+              >
+
+                <span class="grid h-7 w-7 place-items-center rounded-lg bg-gold-500/10 text-gold-600 dark:text-gold-300">
+
+                  <i class="fas {{ item.icon }} text-[11px]"></i>
+
+                </span>
+
+                {{ item.label }}
+
+              </a>
+
+              @if (item.hasSubmenu) {
+
+                <button type="button" (click)="toggleSubmenu(item.path)" class="grid h-9 w-9 place-items-center rounded-lg text-neutral-500 transition hover:bg-stone-100 dark:text-neutral-400 dark:hover:bg-white/5" [attr.aria-label]="'Toggle ' + item.label + ' submenu'" [attr.aria-expanded]="openSubmenu() === item.path">
+
+                  <i class="fas fa-chevron-down text-xs transition-transform" [class.rotate-180]="openSubmenu() === item.path"></i>
+
+                </button>
+
+              }
+
+            </div>
+
+            @if (item.hasSubmenu && openSubmenu() === item.path && item.children?.length) {
+
+              <ul class="mb-2 ml-10 mt-1 space-y-1 border-l border-stone-200 pl-3 dark:border-white/10">
+
+                @for (child of item.children; track child.label + '-mob-' + $index) {
+
+                  <li>
+
+                    <a
+
+                      [routerLink]="child.path"
+
+                      [queryParams]="child.queryParams"
+
+                      (click)="closeMobileMenu()"
+
+                      class="flex items-center gap-2 rounded-lg px-2 py-2 text-[13px] font-medium text-neutral-600 transition hover:bg-stone-100 hover:text-gold-600 dark:text-neutral-300 dark:hover:bg-white/5 dark:hover:text-gold-300"
+
+                    >
+
+                      <i class="fas {{ child.icon || 'fa-angle-right' }} text-[10px] text-neutral-400"></i>
+
+                      {{ child.label }}
+
+                    </a>
+
+                  </li>
+
+                }
+
+              </ul>
+
+            }
+
+          </div>
+
+        }
+
+      </div>
+
+
+
+      <!-- Drawer footer · social + contact -->
+
+      <div class="border-t border-stone-200 p-4 dark:border-white/10">
+
+        <p class="text-[10px] font-bold uppercase tracking-widest text-neutral-500 dark:text-neutral-400">Connect with us</p>
+
+        <div class="mt-2 flex items-center gap-2">
+
+          @if (social().facebook) { <a [href]="social().facebook" target="_blank" rel="noopener" aria-label="Facebook" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300"><i class="fab fa-facebook-f text-xs"></i></a> }
+
+          @if (social().twitter) { <a [href]="social().twitter" target="_blank" rel="noopener" aria-label="X (Twitter)" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300"><i class="fab fa-x-twitter text-xs"></i></a> }
+
+          @if (social().instagram) { <a [href]="social().instagram" target="_blank" rel="noopener" aria-label="Instagram" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300"><i class="fab fa-instagram text-xs"></i></a> }
+
+          @if (social().linkedin) { <a [href]="social().linkedin" target="_blank" rel="noopener" aria-label="LinkedIn" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300"><i class="fab fa-linkedin-in text-xs"></i></a> }
+
+          @if (social().youtube) { <a [href]="social().youtube" target="_blank" rel="noopener" aria-label="YouTube" class="grid h-9 w-9 place-items-center rounded-full border border-stone-200 text-neutral-600 transition hover:border-gold-500 hover:text-gold-600 dark:border-white/10 dark:text-stone-300"><i class="fab fa-youtube text-xs"></i></a> }
+
+          @if (social().whatsapp) { <a [href]="social().whatsapp" target="_blank" rel="noopener" aria-label="WhatsApp" class="grid h-9 w-9 place-items-center rounded-full border border-emerald-500/40 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"><i class="fab fa-whatsapp text-sm"></i></a> }
+
+        </div>
+
+      </div>
+
+    </aside>
+
+  </div>
+
+}
+

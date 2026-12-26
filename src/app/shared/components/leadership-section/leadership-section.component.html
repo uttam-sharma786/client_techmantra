@@ -1,0 +1,60 @@
+    @if (teamMembers().length) {
+      <section [class]="sectionClass()">
+        <div
+          class="pointer-events-none absolute -left-24 top-10 h-64 w-64 animate-[shapeMorph_22s_ease-in-out_infinite] bg-neutral-900/5 dark:bg-white/5"
+          aria-hidden="true"
+        ></div>
+        <div [class]="ui.section.container">
+          <app-section-header
+            [eyebrow]="categoryName()"
+            [title]="categoryName()"
+            [description]="categoryDesc()"
+            align="center"
+          />
+          <div class="mt-8 grid gap-5 sm:mt-10 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            @for (member of teamMembers(); track member.name + '-' + $index) {
+              <article
+                class="group relative flex h-full flex-col items-center overflow-hidden rounded-3xl border border-stone-200 bg-white px-7 pb-8 pt-10 text-center transition-all duration-300 hover:-translate-y-1.5 hover:border-neutral-300 hover:shadow-[0_24px_48px_-20px_rgba(9,9,11,0.25)] dark:border-white/10 dark:bg-neutral-900 sm:px-8"
+              >
+                <span
+                  class="absolute inset-x-0 top-0 h-1 origin-center scale-x-0 bg-neutral-900 transition-transform duration-500 group-hover:scale-x-100 dark:bg-gold-400"
+                ></span>
+                <div class="relative">
+                  <div
+                    class="h-32 w-32 overflow-hidden rounded-full bg-stone-100 ring-4 ring-stone-200/80 transition duration-300 group-hover:ring-gold-500/30 dark:bg-neutral-800 dark:ring-white/10 sm:h-36 sm:w-36"
+                  >
+                    @if (member.image) {
+                      <img
+                        [src]="api.getImageUrl(member.image)"
+                        [alt]="member.name"
+                        loading="lazy"
+                        class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                        (error)="api.handleImageError($event)"
+                      />
+                    } @else {
+                      <div
+                        class="grid h-full w-full place-items-center bg-neutral-900 font-display text-4xl font-black text-white dark:bg-neutral-100 dark:text-neutral-900"
+                      >
+                        {{ member.name.charAt(0) }}
+                      </div>
+                    }
+                  </div>
+                </div>
+                <h3 class="mt-6 font-display text-xl font-bold leading-snug text-neutral-900 dark:text-white">
+                  {{ member.name }}
+                </h3>
+                <p class="mt-1.5 text-xs font-bold uppercase tracking-[0.18em] text-gold-600 dark:text-gold-400">
+                  {{ member.designation }}
+                </p>
+                @if (member.bio) {
+                  <p class="mt-4 flex-1 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 line-clamp-3">
+                    {{ member.bio }}
+                  </p>
+                }
+              </article>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  
